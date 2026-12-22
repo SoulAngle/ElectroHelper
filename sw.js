@@ -1,4 +1,4 @@
-const CACHE = 'elab-v12';
+const CACHE = 'elab-v13';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-blue-192.png', 'icon-blue-512.png'];
 
 self.addEventListener('install', e => {
