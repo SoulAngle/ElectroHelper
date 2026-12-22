@@ -142,7 +142,9 @@ const fmt=(v,u)=>{if(!isFinite(v))return'—';if(v===0)return'0 '+u;for(const[m,
 const UNITS=[['p',1e-12],['n',1e-9],['µ',1e-6],['m',1e-3],['',1],['k',1e3],['M',1e6]];
 // Field format: [label, defaultValue, baseUnit (optional, enables p..M selector), defaultPrefix (optional, default '')]
 const K=[
-["חוק אום",[["V",5,"V",""],["R",220,"Ω",""]],(v,r)=>'I = '+fmt(v/r,'A')+' | P = '+fmt(v*v/r,'W'),true],
+["חוק אום — מציאת זרם (I)",[["V",5,"V",""],["R",220,"Ω",""]],(v,r)=>'I = '+fmt(v/r,'A')+' | P = '+fmt(v*v/r,'W'),true],
+["חוק אום — מציאת התנגדות (R)",[["V",5,"V",""],["I",10,"A","m"]],(v,i)=>'R = '+fmt(v/i,'Ω')+' | P = '+fmt(v*i,'W'),true],
+["חוק אום — מציאת מתח (V)",[["I",10,"A","m"],["R",220,"Ω",""]],(i,r)=>'V = '+fmt(i*r,'V')+' | P = '+fmt(i*i*r,'W'),true],
 ["נגד ל-LED",[["Vs",5,"V",""],["Vf",2,"V",""],["I",10,"A","m"]],(v,f,i)=>v>f?'R = '+fmt((v-f)/i,'Ω'):'Vs חייב להיות גדול מ-Vf',true],
 ["מחלק מתח",[["Vin",5,"V",""],["R1",10,"Ω","k"],["R2",20,"Ω","k"]],(v,a,b)=>'Vout = '+fmt(v*b/(a+b),'V'),true],
 ["תדר קיטעון RC",[["R",10,"Ω","k"],["C",100,"F","n"]],(r,c)=>'fc = '+fmt(1/(2*Math.PI*r*c),'Hz'),true],
