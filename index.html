@@ -22,6 +22,9 @@ nav button{padding:8px 4px;font-size:.92rem;text-align:center;white-space:nowrap
 button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
 button[aria-pressed=true]{border-color:var(--cu);color:var(--cu);font-weight:700}
 input{width:100%}
+.inp-row{display:flex;gap:6px;align-items:center}
+.inp-row input{flex:1;min-width:0}
+.inp-row select{width:auto;min-width:4.8em;direction:ltr;padding:8px 6px}
 details{border-bottom:2px solid var(--line);padding:10px 0}
 summary{cursor:pointer;font-weight:700;padding:4px 0}
 summary b{display:inline-block;min-width:2.2em;color:var(--cu)}
@@ -135,22 +138,45 @@ function drawComms(){const s=$('q3').value.trim().toLowerCase();
 $('clist').innerHTML=COMMS.map((c,i)=>!s||c.join(' ').toLowerCase().includes(s)?`<details><summary><b>${i+1}</b>${c[0]}</summary><div class="en">${c[1]}</div><p>${c[2]}</p>${c[3].split(';').map(f=>`<code>${f}</code>`).join('')}<ul>${c[4].split(';').map(p=>`<li>${p}</li>`).join('')}</ul></details>`:'').join('')||'<p>לא נמצא נושא בתקשורת. נסה למשל FM או פריס.</p>'}
 $('q3').oninput=drawComms;drawComms();
 
-const fmt=(v,u)=>{if(!isFinite(v))return'—';for(const[m,p]of[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ']])if(Math.abs(v)>=m)return+(v/m).toFixed(3)+' '+p+u;return v.toPrecision(3)+' '+u};
+const fmt=(v,u)=>{if(!isFinite(v))return'—';if(v===0)return'0 '+u;for(const[m,p]of[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']])if(Math.abs(v)>=m)return+(v/m).toFixed(3)+' '+p+u;return v.toPrecision(3)+' '+u};
+const UNITS=[['p',1e-12],['n',1e-9],['µ',1e-6],['m',1e-3],['',1],['k',1e3],['M',1e6]];
+// Field format: [label, defaultValue, baseUnit (optional, enables p..M selector), defaultPrefix (optional, default '')]
 const K=[
-["חוק אום",[["V (volt)",5],["R (Ω)",220]],(v,r)=>'I = '+fmt(v/r,'A')+' | P = '+fmt(v*v/r,'W')],
-["נגד ל-LED",[["Vs (V)",5],["Vf (V)",2],["I (mA)",10]],(v,f,i)=>v>f?'R = '+fmt((v-f)/(i/1000),'Ω'):'Vs חייב להיות גדול מ-Vf'],
-["מחלק מתח",[["Vin (V)",5],["R1 (Ω)",10000],["R2 (Ω)",20000]],(v,a,b)=>'Vout = '+fmt(v*b/(a+b),'V')],
-["תדר קיטעון RC",[["R (Ω)",10000],["C (nF)",100]],(r,c)=>'fc = '+fmt(1/(2*Math.PI*r*c*1e-9),'Hz')],
-["טיימר 555 astable",[["R1 (Ω)",1000],["R2 (Ω)",10000],["C (µF)",10]],(a,b,c)=>'f = '+fmt(1.44/((a+2*b)*c*1e-6),'Hz')+' | D = '+(100*(a+b)/(a+2*b)).toFixed(1)+'%'],
-["רזולוציית ADC",[["Vref (V)",5],["N (bits)",10]],(v,n)=>'LSB = '+fmt(v/2**n,'V')],
-["מציאת ND ב-ADC (מ-Vin)",[["Vin (V)",2.5],["Vref (V)",5],["N (bits)",10]],(vin,vref,n)=>{const levels=2**n;const nd=Math.round((vin/vref)*levels);return `Vin = ND · (Vref / 2^N) → ND = ${nd} (≈ ${(vin/vref*levels).toFixed(2)})`}],
-["המרת יחס לינארי ל-dB",[["יחס (x)",10]],x=>'X = '+(10*Math.log10(x)).toFixed(2)+' dB'],
-["נצילות AM (לפי ma)",[["ma (0-1)",0.8]],m=>'η = '+((1/(1+2/(m*m)))*100).toFixed(2)+'%'],
-["רוחב פס FM (קרסון)",[["Δf (kHz)",75],["fm (kHz)",15]],(df,fm)=>'β = '+(df/fm).toFixed(2)+' | BW = '+(2*(df+fm)).toFixed(2)+' kHz']];
+["חוק אום",[["V",5,"V",""],["R",220,"Ω",""]],(v,r)=>'I = '+fmt(v/r,'A')+' | P = '+fmt(v*v/r,'W'),true],
+["נגד ל-LED",[["Vs",5,"V",""],["Vf",2,"V",""],["I",10,"A","m"]],(v,f,i)=>v>f?'R = '+fmt((v-f)/i,'Ω'):'Vs חייב להיות גדול מ-Vf',true],
+["מחלק מתח",[["Vin",5,"V",""],["R1",10,"Ω","k"],["R2",20,"Ω","k"]],(v,a,b)=>'Vout = '+fmt(v*b/(a+b),'V'),true],
+["תדר קיטעון RC",[["R",10,"Ω","k"],["C",100,"F","n"]],(r,c)=>'fc = '+fmt(1/(2*Math.PI*r*c),'Hz'),true],
+["טיימר 555 astable",[["R1",1,"Ω","k"],["R2",10,"Ω","k"],["C",10,"F","µ"]],(a,b,c)=>'f = '+fmt(1.44/((a+2*b)*c),'Hz')+' | D = '+(100*(a+b)/(a+2*b)).toFixed(1)+'%',true],
+["רזולוציית ADC",[["Vref",5,"V",""],["N (bits)",10]],(v,n)=>'LSB = '+fmt(v/2**n,'V'),true],
+["מציאת ND ב-ADC (מ-Vin)",[["Vin",2.5,"V",""],["Vref",5,"V",""],["N (bits)",10]],(vin,vref,n)=>{const levels=2**n;const nd=Math.round((vin/vref)*levels);return `Vin = ND · (Vref / 2^N) → ND = ${nd} (≈ ${(vin/vref*levels).toFixed(2)})`},true],
+["המרת יחס לינארי ל-dB",[["יחס (x)",10]],x=>'X = '+(10*Math.log10(x)).toFixed(2)+' dB',true],
+["המרת dB למספר רגיל",[["X (dB)",10]],db=>`x = 10^(dB/10) = ${Math.pow(10,db/10).toPrecision(4)} (הספק) | 10^(dB/20) = ${Math.pow(10,db/20).toPrecision(4)} (מתח/זרם)`,false],
+["נצילות AM (לפי ma)",[["ma (0-1)",0.8]],m=>'η = '+((1/(1+2/(m*m)))*100).toFixed(2)+'%',true],
+["רוחב פס FM (קרסון)",[["Δf",75,"Hz","k"],["fm",15,"Hz","k"]],(df,fm)=>'β = '+(df/fm).toFixed(2)+' | BW = '+fmt(2*(df+fm),'Hz'),true]];
 $('sel').innerHTML=K.map((k,i)=>`<option value="${i}">${k[0]}</option>`).join('');
-function run(){const a=[...$('fields').querySelectorAll('input')].map(x=>x.value===''?NaN:+x.value);$('out').textContent=a.every(x=>x>0)?K[$('sel').value][2](...a):'הזן ערכים חיוביים'}
-function form(){$('fields').innerHTML=K[$('sel').value][1].map(f=>`<label>${f[0]}<input type="number" step="any" dir="ltr" value="${f[1]}"></label>`).join('');run()}
-$('sel').onchange=form;$('fields').oninput=run;form();
+function run(){
+  const calc=K[$('sel').value];
+  const needPos=calc[3]!==false;
+  const rows=[...$('fields').querySelectorAll('label')];
+  const a=rows.map(row=>{
+    const inp=row.querySelector('input');
+    const sel=row.querySelector('select');
+    const val=inp.value===''?NaN:+inp.value;
+    return sel?val*(+sel.value):val;
+  });
+  const valid=needPos?a.every(x=>x>0):a.every(x=>isFinite(x));
+  $('out').textContent=valid?calc[2](...a):(needPos?'הזן ערכים חיוביים':'הזן מספר תקין');
+}
+function form(){
+  $('fields').innerHTML=K[$('sel').value][1].map(f=>{
+    const [lbl,val,unit,defP='']=f;
+    if(!unit)return `<label>${lbl}<input type="number" step="any" dir="ltr" value="${val}"></label>`;
+    const opts=UNITS.map(([p,m])=>`<option value="${m}" ${p===defP?'selected':''}>${p}${unit}</option>`).join('');
+    return `<label>${lbl}<div class="inp-row"><input type="number" step="any" dir="ltr" value="${val}"><select aria-label="יחידה">${opts}</select></div></label>`;
+  }).join('');
+  run();
+}
+$('sel').onchange=form;$('fields').oninput=run;$('fields').onchange=run;form();
 ['topics','calc','parts','comms'].forEach((id,i)=>$('t'+(i+1)).onclick=()=>['topics','calc','parts','comms'].forEach((s,j)=>{$(s).hidden=i!==j;$('t'+(j+1)).setAttribute('aria-pressed',i===j)}));
 
 // [name, explanation, DC formulas, AC formulas]
