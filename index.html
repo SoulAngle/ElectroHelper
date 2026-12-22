@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0c1424">
 <link rel="apple-touch-icon" href="icon-blue-192.png">
-<meta name="claude:search" content="אפליקציית לימוד אלקטרוניקה ותקשורת בעברית: 15 פרקי נושאים, רכיבים, נוסחאון תקשורת (AM, FM, מקלטים, מתנדים, רעש, אנטנות) ומחשבונים.">
+<meta name="claude:search" content="אפליקציית לימוד אלקטרוניקה ותקשורת בעברית: 16 פרקי נושאים (כולל מערכות ספרתיות ושערים לוגיים), רכיבים, נוסחאון תקשורת ומחשבונים.">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef3fb;--card:#fff;--ink:#10213f;--mute:#546480;--line:#c6d2e8;--cu:#1d5fd1;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -17,7 +17,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,Arial,sans-serif}
 main{max-width:680px;margin:auto;padding:16px}
 h1{margin:4px 0 12px;font-size:1.7rem}
-nav{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+nav button{padding:8px 4px;font-size:.92rem;text-align:center;white-space:nowrap}
 button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
 button[aria-pressed=true]{border-color:var(--cu);color:var(--cu);font-weight:700}
 input{width:100%}
@@ -36,6 +37,12 @@ h3{border-bottom:1px solid var(--line);margin:20px 0 6px}
 li{margin:6px 0}
 pre{background:var(--bg);padding:10px;border-radius:6px;font-size:.8rem}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.35}.fr>span+span{border-top:1.5px solid currentColor}.fr>span{padding:0 4px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.86rem}
+th,td{border:1px solid var(--line);padding:6px 5px;text-align:center}
+th{background:var(--bg);color:var(--cu);font-weight:700}
+td.gate-name{font-weight:700;direction:ltr;white-space:nowrap}
+td.gate-eq{direction:ltr;font-family:monospace;white-space:nowrap}
+.table-wrap{overflow-x:auto}
 </style>
 </head>
 <body>
@@ -47,7 +54,7 @@ pre{background:var(--bg);padding:10px;border-radius:6px;font-size:.8rem}
   <button id="t3" aria-pressed="false">רכיבים</button>
   <button id="t4" aria-pressed="false">תקשורת</button>
 </nav>
-<section id="topics"><input id="q" type="search" placeholder="חיפוש: MOSFET, filter, ADC…" aria-label="חיפוש"><div id="list"></div></section>
+<section id="topics"><input id="q" type="search" placeholder="חיפוש: MOSFET, filter, ADC, שערים…" aria-label="חיפוש"><div id="list"></div></section>
 <section id="parts" hidden><input id="q2" type="search" placeholder="חיפוש רכיב: diode, קבל…" aria-label="חיפוש רכיב"><div id="plist"></div></section>
 <section id="comms" hidden><input id="q3" type="search" placeholder="חיפוש בתקשורת: AM, FM, קרסון, פריס, קולפיץ, dB…" aria-label="חיפוש תקשורת"><div id="clist"></div></section>
 <section id="calc" hidden><select id="sel" aria-label="בחר מחשבון"></select><div id="fields"></div><output id="out"></output><h2>קוד צבעים של נגד</h2><select id="bn" aria-label="מספר פסים"><option value="4">4 פסים</option><option value="5">5 פסים</option></select><div id="bands"></div><div id="res" dir="ltr" style="display:flex;gap:8px;justify-content:center;background:#d9c29a;border-radius:20px;padding:0 24px;height:48px"></div><output id="rout"></output></section>
@@ -56,7 +63,7 @@ pre{background:var(--bg);padding:10px;border-radius:6px;font-size:.8rem}
 // [title, english, explanation, formulas (;), practical tip]
 const C=[
 ["יסודות","Foundations","מתח, זרם, נגדים, קבלים, סלילים, דיודות, Thévenin ואימפדנס.","V = I·R;P = V·I;τ = R·C;Xc = 1/(2πfC)","מקור עם התנגדות פנימית נמוכה מזין עומס בהתנגדות גבוהה פי 10 לפחות."],
-["טרנזיסטור ביפולרי","BJT","מתג, emitter follower, מגבר common-emitter, מקור זרם, current mirror וזוג דיפרנציאלי.","Ic = β·Ib;Vbe ≈ 0.6V;re = 25mV/Ic;G = -Rc/(Re+re)","בתכנון אל תסתמך על ערך מדויק של β."],
+["טרנזיסטור ביפולרי","BJT","מתג, emitter follower, מגבר common-emitter, מקור זרם, current mirror וזוג דיפרנציאלי.","Ic = β·Ib;β = α/(1-α);α = β/(β+1);Vbe ≈ 0.6V;re = 25mV/Ic;G = -Rc/(Re+re)","בתכנון אל תסתמך על ערך מדויק של β."],
 ["טרנזיסטור אפקט שדה","FET / MOSFET","JFET ו-MOSFET, מתגים, מתגים אנלוגיים, CMOS והספק.","P = I²·Rds(on);I = C·dV/dt","בדוק את Rds(on) במתח ה-gate שלך. ‏Vgs(th) אינו מתח הפעלה מלא."],
 ["מגברי שרת","Op-amps","משוב שלילי, inverting, non-inverting, integrator, comparator.","G = -Rf/Rin;G = 1 + Rf/Rg;f(-3dB) ≈ GBW/Gn","עם משוב שלילי וללא רוויה: אין זרם לכניסות, ושתיהן באותו מתח."],
 ["מעגלים מדויקים","Precision circuits","תקציב שגיאות, offset, drift, bias current, instrumentation amp, auto-zero.","Verr = Vos + Ib·R;CMRR = 20·log(Gd/Gcm)","רשום כל מקור שגיאה לפני בחירת רכיב."],
@@ -65,15 +72,30 @@ const C=[
 ["תכנון דל רעש","Low-noise design","Johnson noise, ‏shot noise, ‏noise figure, הארקה, סיכוך והפרעות.","en = √(4kTRB);in = √(2qIB)","הגבל את רוחב הפס למה שבאמת צריך."],
 ["ייצוב מתח והמרת הספק","Power regulation","linear, ‏LDO, ‏buck, ‏boost, הגנות ופיזור חום.","P = (Vin-Vout)·I;D(buck) = Vout/Vin;Tj = Ta + P·θja","ב-switching הלולאות עם di/dt גבוה צריכות להיות קטנות."],
 ["לוגיקה דיגיטלית","Digital logic","שערים, אלגברה בוליאנית, flip-flops, מונים, state machines.","(A·B)' = A' + B';fmax = 1/(tpd + tsu)","אל תשאיר כניסת CMOS צפה."],
+["מערכות ספרתיות","Digital Systems & Logic Gates","טבלת אמת ומוצא של כל השערים הלוגיים הבסיסיים והמורכבים עבור שתי כניסות A ו-B (ושער NOT עבור A).","NOT: Y = A';AND: Y = A·B;OR: Y = A+B;NAND: Y = (A·B)';NOR: Y = (A+B)';XOR: Y = A⊕B;XNOR: Y = (A⊕B)'","שערים אוניברסליים הם NAND ו-NOR — ניתן לממש באמצעותם כל פונקציה לוגית."],
 ["לוגיקה ניתנת לתכנות","PLD / FPGA","PAL, ‏CPLD, ‏FPGA ושפות HDL כמו Verilog ו-VHDL.","always @(posedge clk) q <= d;","עדיף clock יחיד, וסנכרון לכל אות חיצוני."],
 ["ממשקים לוגיים","Logic interfacing","level shifting, הנעת עומסים, opto-isolators, קווים ארוכים ו-termination.","Rled = (V - Vf)/I;R(term) = Z0","לעומס אינדוקטיבי חובה flyback diode."],
 ["אנלוגי פוגש דיגיטלי","ADC / DAC / PLL","ממירים (flash, SAR, delta-sigma), דגימה, aliasing, PLL.","LSB = Vref/2^N;fs > 2·fmax;SNR = 6.02N + 1.76 dB","שים anti-aliasing filter לפני ה-ADC."],
 ["מחשבים ותקשורת","Computers & data links","ארכיטקטורה, buses, interrupts, DMA, ‏UART, SPI, I²C, USB, CAN.","UART 8N1: bytes/s = baud/10","I²C דורש pull-up. ‏SPI מהיר יותר ודורש CS לכל התקן."],
 ["מיקרו-בקרים","Microcontrollers","GPIO, timers, PWM, ADC, פסיקות, חיבור חיישנים ופיתוח firmware.","Vavg = D·Vcc;f(PWM) = fclk/(N·256)","קבל 100nF צמוד לכל פין הזנה."]];
+
+const GATES_TABLE = `<div class="table-wrap"><table>
+<thead><tr><th>שער</th><th>משוואה</th><th>A=0, B=0</th><th>A=0, B=1</th><th>A=1, B=0</th><th>A=1, B=1</th></tr></thead>
+<tbody>
+<tr><td class="gate-name">NOT</td><td class="gate-eq">A'</td><td colspan="2">1 (A=0)</td><td colspan="2">0 (A=1)</td></tr>
+<tr><td class="gate-name">BUF</td><td class="gate-eq">A</td><td colspan="2">0 (A=0)</td><td colspan="2">1 (A=1)</td></tr>
+<tr><td class="gate-name">AND</td><td class="gate-eq">A·B</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td class="gate-name">OR</td><td class="gate-eq">A+B</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td class="gate-name">NAND</td><td class="gate-eq">(A·B)'</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td class="gate-name">NOR</td><td class="gate-eq">(A+B)'</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td class="gate-name">XOR</td><td class="gate-eq">A⊕B</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td class="gate-name">XNOR</td><td class="gate-eq">(A⊕B)'</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+</tbody></table></div>`;
+
 // per chapter: points | worked example | common mistake
 const X=[
 ["KCL: סכום הזרמים בצומת אפס. KVL: סכום המתחים בלולאה אפס.;Thévenin: כל רשת לינארית שקולה למקור מתח ונגד טורי.;קבל מתנגד לשינוי מתח, סליל לשינוי זרם.","RC: ‏10kΩ ו-100µF נותנים τ = 1s. אחרי 5τ הטעינה מעל 99%.","מדידה במכשיר בעל התנגדות נמוכה מעמיסה את המעגל ומשנה את התוצאה."],
-["אזורי עבודה: cutoff, active, saturation.;emitter follower: הגבר מתח כ-1, אימפדנס כניסה גבוה.;emitter degeneration מייצב את ההגבר ואת נקודת העבודה.","מתג ל-100mA מ-5V: בוחרים Ib = 10mA, לכן Rb = (5-0.7)/0.01 ≈ 430Ω.","חיבור LED או מקור מתח לבסיס בלי נגד."],
+["אזורי עבודה: cutoff, active, saturation.;emitter follower: הגבר מתח כ-1, אימפדנס כניסה גבוה.;קשר בין α ל-β: α = Ic/Ie קרוב ל-1, ו-β = Ic/Ib גדול.","אם α = 0.99 אז β = 0.99/(1-0.99) = 99. אם β = 100 אז α = 100/101 ≈ 0.99.","חיבור LED או מקור מתח לבסיס בלי נגד."],
 ["N-channel מתאים ל-low side, ‏P-channel ל-high side.;יש body diode בין source ל-drain.;טעינת ה-gate דורשת זרם, ולכן ב-PWM מהיר משתמשים ב-gate driver.","I = 5A, ‏Rds(on) = 20mΩ: ‏P = 0.5W.","להשאיר gate צף. מוסיפים pull-down, למשל 100kΩ."],
 ["מגבלות אמיתיות: GBW, slew rate, offset, output swing.;buffer מבודד מקור חלש מעומס.;comparator צריך hysteresis כדי לא לרצד.","Rf = 100k, ‏Rin = 10k: ‏G = -10. עם GBW = 1MHz רוחב הפס כ-91kHz.","להניח שהמוצא מגיע עד פסי ההזנה."],
 ["offset ו-drift בטמפרטורה קובעים את הדיוק ב-DC.;instrumentation amp דוחה אות common-mode.;Kelvin (4-wire) מבטל את התנגדות החוטים.","Vos = 1mV בהגבר 1000 נותן שגיאה של 1V במוצא.","לבחור op-amp מדויק ולהשתמש בנגדים של 5%."],
@@ -82,6 +104,7 @@ const X=[
 ["מקורות רעש בלתי תלויים מתחברים בריבועים (RSS).;השלב הראשון קובע את רוב הרעש.;twisted pair ו-differential מקטינים קליטת הפרעות.","נגד 10kΩ בטמפרטורת החדר: כ-13nV/√Hz.","ליצור ground loop."],
 ["linear: שקט ופשוט, אבל מבזבז את הפרש המתח כחום.;switching: יעיל, אבל מייצר ripple ו-EMI.;בדוק dropout ויציבות מול ESR של קבל המוצא.","7805 מ-12V בזרם 0.5A: ‏P = 3.5W, צריך גוף קירור.","להשמיט את קבלי הכניסה והמוצא."],
 ["לוגיקה צירופית תלויה בכניסות; סדרתית גם במצב.;Karnaugh map לצמצום ביטויים.;הפרת setup/hold גורמת ל-metastability.","A·B + A·B' = A","מתג מכני בלי debounce."],
+["AND מוציא 1 רק כשכל הכניסות 1.;OR מוציא 1 אם לפחות כניסה אחת 1.;XOR מוציא 1 כשהכניסות שונות זו מזו.;XNOR מוציא 1 כשהכניסות שוות.", "עבור A=1, B=0: שער XOR מוציא 1 ושער NAND מוציא 1.","להשמיט גג שלילה (') בכללי דה-מורגן."],
 ["LUT ו-flip-flops הם אבני הבניין של FPGA.;HDL מתאר חומרה מקבילית, לא תוכנה טורית.;simulation לפני צריבה.","מונה: always @(posedge clk) cnt <= cnt + 1;","ליצור latch בטעות בגלל if בלי else בלוגיקה צירופית."],
 ["בדוק VOH/VOL מול VIH/VIL.;open-drain מאפשר תרגום רמות ו-wired-AND.;קו ארוך מתנהג כ-transmission line.","LED מ-5V, ‏Vf = 2V, ‏10mA: ‏R = 300Ω.","לחבר אות 5V לכניסת 3.3V שאינה 5V-tolerant."],
 ["SAR: מהירות בינונית. delta-sigma: רזולוציה גבוהה. flash: מהיר מאוד.;דיוק תלוי ב-Vref.;PLL: phase detector, loop filter, VCO.","ADC של 10 bit עם 5V: ‏LSB ≈ 4.9mV.","לבלבל בין רזולוציה לדיוק."],
@@ -89,7 +112,12 @@ const X=[
 ["ISR קצר, ומשתנים משותפים מוגדרים volatile.;watchdog מאתחל תוכנה תקועה.;millis() במקום delay() לריבוי משימות.","Arduino Uno: ‏16MHz, ‏N = 64, ‏fast PWM: כ-977Hz.","להזין מנוע ישירות מפין GPIO."]];
 const $=id=>document.getElementById(id);
 function draw(){const s=$('q').value.trim().toLowerCase();
-$('list').innerHTML=C.map((c,i)=>!s||(c.join(' ')+X[i].join(' ')).toLowerCase().includes(s)?`<details><summary><b>${i+1}</b>${c[0]}</summary><div class="en">${c[1]}</div><p>${c[2]}</p>${c[3].split(';').filter(Boolean).map(f=>`<code>${f}</code>`).join('')}<ul>${X[i][0].split(';').map(p=>`<li>${p}</li>`).join('')}</ul><p><strong>דוגמה:</strong> <bdi>${X[i][1]}</bdi></p><p><strong>טעות נפוצה:</strong> ${X[i][2]}</p><p><strong>טיפ:</strong> ${c[4]}</p></details>`:'').join('')||'<p>לא נמצא נושא. נסה מונח אחר, למשל op-amp.</p>'}
+$('list').innerHTML=C.map((c,i)=>{
+  const extra = i===10 ? GATES_TABLE : '';
+  return !s||(c.join(' ')+X[i].join(' ')+extra).toLowerCase().includes(s)
+    ? `<details><summary><b>${i+1}</b>${c[0]}</summary><div class="en">${c[1]}</div><p>${c[2]}</p>${extra}${c[3].split(';').filter(Boolean).map(f=>`<code>${f}</code>`).join('')}<ul>${X[i][0].split(';').map(p=>`<li>${p}</li>`).join('')}</ul><p><strong>דוגמה:</strong> <bdi>${X[i][1]}</bdi></p><p><strong>טעות נפוצה:</strong> ${X[i][2]}</p><p><strong>טיפ:</strong> ${c[4]}</p></details>`
+    : '';
+}).join('')||'<p>לא נמצא נושא. נסה מונח אחר, למשל op-amp.</p>'}
 $('q').oninput=draw;draw();
 
 // Communications tab: [title, english, explanation, formulas (;), notes (;)]
@@ -115,6 +143,7 @@ const K=[
 ["תדר קיטעון RC",[["R (Ω)",10000],["C (nF)",100]],(r,c)=>'fc = '+fmt(1/(2*Math.PI*r*c*1e-9),'Hz')],
 ["טיימר 555 astable",[["R1 (Ω)",1000],["R2 (Ω)",10000],["C (µF)",10]],(a,b,c)=>'f = '+fmt(1.44/((a+2*b)*c*1e-6),'Hz')+' | D = '+(100*(a+b)/(a+2*b)).toFixed(1)+'%'],
 ["רזולוציית ADC",[["Vref (V)",5],["N (bits)",10]],(v,n)=>'LSB = '+fmt(v/2**n,'V')],
+["מציאת ND ב-ADC (מ-Vin)",[["Vin (V)",2.5],["Vref (V)",5],["N (bits)",10]],(vin,vref,n)=>{const levels=2**n;const nd=Math.round((vin/vref)*levels);return `Vin = ND · (Vref / 2^N) → ND = ${nd} (≈ ${(vin/vref*levels).toFixed(2)})`}],
 ["המרת יחס לינארי ל-dB",[["יחס (x)",10]],x=>'X = '+(10*Math.log10(x)).toFixed(2)+' dB'],
 ["נצילות AM (לפי ma)",[["ma (0-1)",0.8]],m=>'η = '+((1/(1+2/(m*m)))*100).toFixed(2)+'%'],
 ["רוחב פס FM (קרסון)",[["Δf (kHz)",75],["fm (kHz)",15]],(df,fm)=>'β = '+(df/fm).toFixed(2)+' | BW = '+(2*(df+fm)).toFixed(2)+' kHz']];
@@ -133,7 +162,7 @@ const P=[
 ['דיודה Diode','מוליכה בעיקר בכיוון אחד. משמשת ליישור ולהגנה.','I=Is(e^(V/(n·VT))-1);VT≈25.9mV @300K;Vf≈0.6-0.7V (Si)','rd=n·VT/I;Ripple: ΔV≈I/(f_ripple·C);Full-wave: f_ripple=2f'],
 ['זנר Zener','עובדת בפריצה הפוכה כדי לקבע מתח.','Rs=(Vin-Vz)/(Iz+IL);Pz=Vz·Iz','Vripple(out)≈Vripple(in)·rz/(Rs+rz)'],
 ['LED','פולט אור. חייבים להגביל את הזרם.','R=(Vs-Vf)/I;P=Vf·I','PWM: Iavg=D·Ipk;Protect from reverse voltage on AC'],
-['BJT','זרם בסיס קטן שולט בזרם collector.','Ic=β·Ib;Ie=Ib+Ic;Switch: Ib≈Ic/10;P≈Vce·Ic','gm=Ic/VT;re=VT/Ic;Av≈-Rc/(re+RE);rin≈(β+1)(re+RE)'],
+['BJT','זרם בסיס קטן שולט בזרם collector.','Ic=β·Ib;Ie=Ib+Ic;β=α/(1-α);α=β/(β+1);Switch: Ib≈Ic/10;P≈Vce·Ic','gm=Ic/VT;re=VT/Ic;Av≈-Rc/(re+RE);rin≈(β+1)(re+RE)'],
 ['MOSFET','מתח gate שולט בזרם. כניסה כמעט ללא זרם DC.','Sat: Id=(k/2)(Vgs-Vth)²;On: P=Id²·Rds(on);Sat when Vds≥Vgs-Vth (NMOS)','gm=2Id/(Vgs-Vth);Av≈-gm·RD/(1+gm·RS);Psw≈½·V·I·(tr+tf)·f'],
 ['JFET','מוליך כש-Vgs=0. נסגר במתח gate הפוך.','Id=Idss(1-Vgs/Vp)²','gm=(2·Idss/|Vp|)(1-Vgs/Vp);Av≈-gm·RD'],
 ['מגבר שרת Op-amp','מגבר דיפרנציאלי בעל הגבר גבוה מאוד.','Non-inv: G=1+Rf/Rg;Inv: G=-Rf/Rin;Vout(err)≈Vos·(1+Rf/Rg)','f(-3dB)≈GBW/Gn;Full-power BW=SR/(2πVpk);Integrator: G=-1/(jωRC)'],
