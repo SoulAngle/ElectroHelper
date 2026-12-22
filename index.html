@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ElectroHelper</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0c1424">
+<meta name="theme-color" content="#0a120e">
 <link rel="apple-touch-icon" href="icon-v4-192.png">
 <meta name="claude:search" content="אפליקציית לימוד אלקטרוניקה ותקשורת בעברית: 16 פרקי נושאים (כולל מערכות ספרתיות ושערים לוגיים), רכיבים, נוסחאון תקשורת ומחשבונים.">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef3fb;--card:#fff;--ink:#10213f;--mute:#546480;--line:#c6d2e8;--cu:#1d5fd1;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1424;--card:#15213a;--ink:#e6edf9;--mute:#95a6c4;--line:#2b3d61;--cu:#6ab0ff;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0c1424;--card:#15213a;--ink:#e6edf9;--mute:#95a6c4;--line:#2b3d61;--cu:#6ab0ff;color-scheme:dark}
+:root{--bg:#eef6f1;--card:#fff;--ink:#10291c;--mute:#52705f;--line:#c5dccf;--cu:#18794a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a120e;--card:#12201a;--ink:#e5f3eb;--mute:#93b0a0;--line:#27432f;--cu:#5cc98c;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0a120e;--card:#12201a;--ink:#e5f3eb;--mute:#93b0a0;--line:#27432f;--cu:#5cc98c;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,Arial,sans-serif}
 .stage{position:relative;overflow-x:hidden;touch-action:pan-y}
@@ -53,19 +53,19 @@ th{background:var(--bg);color:var(--cu);font-weight:700}
 td.gate-name{font-weight:700;direction:ltr;white-space:nowrap}
 td.gate-eq{direction:ltr;font-family:monospace;white-space:nowrap}
 .table-wrap{overflow-x:auto}
-.hero{position:relative;overflow:hidden;border-radius:18px;padding:22px 16px 14px;margin-bottom:12px;color:#fff;background:linear-gradient(130deg,#0b1f4d,#1d5fd1 55%,#0fb5c9);text-align:center;box-shadow:0 8px 24px #1d5fd155}
-.hero svg{position:absolute;inset:0;width:100%;height:100%;fill:none}.hero .tr{stroke:#ffffff55;stroke-width:1.5}.hero .dot{fill:#7ff3ff;animation:blink 2.4s ease-in-out infinite}
+.hero{position:relative;overflow:hidden;border-radius:18px;padding:22px 16px 14px;margin-bottom:12px;color:#fff;background:linear-gradient(130deg,#07140d,#18794a 55%,#2a9d62);text-align:center;box-shadow:0 8px 24px #18794a55}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;fill:none}.hero .tr{stroke:#ffffff55;stroke-width:1.5}.hero .dot{fill:#9be8bd;animation:blink 2.4s ease-in-out infinite}
 .hero .wave{stroke:#ffffff66;stroke-width:2;stroke-dasharray:90 14;animation:flow 3s linear infinite}
 .hero h1,.hero p{position:relative;margin:0;text-shadow:0 2px 8px #000a}.hero h1{font-size:2rem;letter-spacing:.5px}.hero p{font-size:.9rem;opacity:.95}
 @keyframes flow{to{stroke-dashoffset:-208}}@keyframes blink{50%{opacity:.2}}@keyframes pop{from{opacity:0;transform:translateY(-8px)}}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
 nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding:8px 0;background:var(--bg)}
 button{transition:transform .12s,background .2s,box-shadow .2s;border-radius:12px}button:active{transform:scale(.94)}
-button[aria-pressed=true]{background:linear-gradient(135deg,#1d5fd1,#0e93b5);color:#fff;border-color:transparent;box-shadow:0 4px 14px #1d5fd166}
+button[aria-pressed=true]{background:linear-gradient(135deg,#18794a,#0f5c38);color:#fff;border-color:transparent;box-shadow:0 4px 14px #18794a66}
 input,select{border-radius:12px}input:focus,select:focus{outline:2px solid var(--cu);outline-offset:1px}
-details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;box-shadow:0 2px 8px #0b1f4d14;animation:rise .3s both;transition:border-color .2s,box-shadow .2s}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;box-shadow:0 2px 8px #07140d14;animation:rise .3s both;transition:border-color .2s,box-shadow .2s}
 details:nth-child(2){animation-delay:.04s}details:nth-child(3){animation-delay:.08s}details:nth-child(4){animation-delay:.12s}details:nth-child(n+5){animation-delay:.16s}
-details[open]{box-shadow:0 8px 24px #1d5fd12e}details[open]>:not(summary){animation:pop .25s both}
-summary b{min-width:2em;text-align:center;border-radius:8px;margin-inline-end:8px;color:#fff;background:linear-gradient(135deg,#1d5fd1,#0e93b5)}
+details[open]{box-shadow:0 8px 24px #18794a2e}details[open]>:not(summary){animation:pop .25s both}
+summary b{min-width:2em;text-align:center;border-radius:8px;margin-inline-end:8px;color:#fff;background:linear-gradient(135deg,#18794a,#0f5c38)}
 code{background:var(--bg);border-radius:8px}output:not(:empty){background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
