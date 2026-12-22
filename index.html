@@ -15,8 +15,12 @@
 :root[data-theme=dark]{--bg:#0c1424;--card:#15213a;--ink:#e6edf9;--mute:#95a6c4;--line:#2b3d61;--cu:#6ab0ff;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,Arial,sans-serif}
-main{touch-action:pan-y;overflow-x:hidden}
-section{transition:transform .18s ease,opacity .18s ease}
+.stage{position:relative;overflow-x:hidden;touch-action:pan-y}
+section{will-change:transform,opacity;transition:transform .26s cubic-bezier(.22,1,.36,1),opacity .2s ease}
+@keyframes tabInFromRight{from{transform:translateX(36px);opacity:.3}to{transform:translateX(0);opacity:1}}
+@keyframes tabInFromLeft{from{transform:translateX(-36px);opacity:.3}to{transform:translateX(0);opacity:1}}
+.anim-right{animation:tabInFromRight .26s cubic-bezier(.22,1,.36,1) both}
+.anim-left{animation:tabInFromLeft .26s cubic-bezier(.22,1,.36,1) both}
 main{max-width:680px;margin:auto;padding:16px}
 h1{margin:4px 0 12px;font-size:1.7rem}
 nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
@@ -59,10 +63,12 @@ td.gate-eq{direction:ltr;font-family:monospace;white-space:nowrap}
   <button id="t3" aria-pressed="false">רכיבים</button>
   <button id="t4" aria-pressed="false">תקשורת</button>
 </nav>
+<div class="stage">
 <section id="topics"><input id="q" type="search" placeholder="חיפוש: MOSFET, filter, ADC, שערים…" aria-label="חיפוש"><div id="list"></div></section>
 <section id="parts" hidden><input id="q2" type="search" placeholder="חיפוש רכיב: diode, קבל…" aria-label="חיפוש רכיב"><div id="plist"></div></section>
 <section id="comms" hidden><input id="q3" type="search" placeholder="חיפוש בתקשורת: AM, FM, קרסון, פריס, קולפיץ, dB…" aria-label="חיפוש תקשורת"><div id="clist"></div></section>
 <section id="calc" hidden><select id="sel" aria-label="בחר מחשבון"></select><div id="fields"></div><output id="out"></output><h2>קוד צבעים של נגד</h2><select id="bn" aria-label="מספר פסים"><option value="4">4 פסים</option><option value="5">5 פסים</option></select><div id="bands"></div><div id="res" dir="ltr" style="display:flex;gap:8px;justify-content:center;background:#d9c29a;border-radius:20px;padding:0 24px;height:48px"></div><output id="rout"></output></section>
+</div>
 </main>
 <script>
 // [title, english, explanation, formulas (;), practical tip]
@@ -184,56 +190,84 @@ function form(){
 $('sel').onchange=form;$('fields').oninput=run;$('fields').onchange=run;form();
 const TABS=['topics','calc','parts','comms'];
 let curTab=0;
-function setTab(i){
-  curTab=(i+TABS.length)%TABS.length;
+function setTab(i,dir=0){
+  const next=(i+TABS.length)%TABS.length;
+  if(next===curTab){
+    const cur=$(TABS[curTab]);
+    cur.style.transition='transform .22s cubic-bezier(.22,1,.36,1),opacity .2s ease';
+    cur.style.transform='';
+    cur.style.opacity='';
+    return;
+  }
+  const prevEl=$(TABS[curTab]);
+  const nextEl=$(TABS[next]);
+  curTab=next;
+
   TABS.forEach((s,j)=>{
     const el=$(s);
-    el.hidden=j!==curTab;
+    el.classList.remove('anim-right','anim-left');
+    el.style.transition='';
     el.style.transform='';
     el.style.opacity='';
     $('t'+(j+1)).setAttribute('aria-pressed',j===curTab);
   });
+
+  if(dir!==0){
+    prevEl.style.transition='transform .2s cubic-bezier(.32,0,.67,0),opacity .16s ease';
+    prevEl.style.transform=`translateX(${dir>0?48:-48}px)`;
+    prevEl.style.opacity='0';
+    setTimeout(()=>{prevEl.hidden=true;prevEl.style.transform='';prevEl.style.opacity='';prevEl.style.transition='';},170);
+    nextEl.hidden=false;
+    nextEl.classList.add(dir>0?'anim-left':'anim-right');
+  }else{
+    TABS.forEach((s,j)=>{$(s).hidden=j!==curTab;});
+    nextEl.classList.add('anim-right');
+  }
   window.scrollTo({top:0,behavior:'instant'});
 }
-TABS.forEach((id,i)=>$('t'+(i+1)).onclick=()=>setTab(i));
+TABS.forEach((id,i)=>$('t'+(i+1)).onclick=()=>setTab(i,i>curTab?1:-1));
 (()=>{
-  const main=document.querySelector('main');
+  const stage=document.querySelector('.stage');
   let sx=0,sy=0,dx=0,tracking=false,locked=false;
   const ignoreSwipe=t=>!!t.closest('input,select,textarea,pre,.table-wrap,code,#res');
-  main.addEventListener('touchstart',e=>{
+  stage.addEventListener('touchstart',e=>{
     if(e.touches.length!==1||ignoreSwipe(e.target)){tracking=false;return}
     sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;tracking=true;locked=false;
   },{passive:true});
-  main.addEventListener('touchmove',e=>{
+  stage.addEventListener('touchmove',e=>{
     if(!tracking||e.touches.length!==1)return;
     dx=e.touches[0].clientX-sx;
     const dy=e.touches[0].clientY-sy;
     if(!locked){
-      if(Math.abs(dx)<12&&Math.abs(dy)<12)return;
+      if(Math.abs(dx)<10&&Math.abs(dy)<10)return;
       if(Math.abs(dy)>Math.abs(dx)*1.15){tracking=false;return}
       locked=true;
     }
     const el=$(TABS[curTab]);
-    const clamped=Math.max(-90,Math.min(90,dx*0.45));
+    const clamped=Math.max(-120,Math.min(120,dx*0.55));
     el.style.transition='none';
-    el.style.transform=`translateX(${clamped}px)`;
-    el.style.opacity=String(Math.max(0.72,1-Math.abs(clamped)/220));
+    el.style.transform=`translateX(${clamped}px) scale(${1-Math.abs(clamped)/2400})`;
+    el.style.opacity=String(Math.max(0.65,1-Math.abs(clamped)/240));
   },{passive:true});
   const endSwipe=()=>{
     if(!tracking)return;
     tracking=false;
     const el=$(TABS[curTab]);
-    el.style.transition='';
-    if(locked&&Math.abs(dx)>68){
-      // RTL: swipe left (dx < 0) -> next tab; swipe right (dx > 0) -> prev tab
-      setTab(curTab+(dx<0?1:-1));
+    if(locked&&Math.abs(dx)>62){
+      // Reversed direction: swipe right (dx > 0) -> next tab (dir=1); swipe left (dx < 0) -> prev tab (dir=-1)
+      const dir=dx>0?1:-1;
+      el.style.transition='transform .18s cubic-bezier(.32,0,.67,0),opacity .15s ease';
+      el.style.transform=`translateX(${dir>0?110:-110}px)`;
+      el.style.opacity='0';
+      setTimeout(()=>setTab(curTab+dir,dir),130);
     }else{
+      el.style.transition='transform .24s cubic-bezier(.22,1,.36,1),opacity .2s ease';
       el.style.transform='';
       el.style.opacity='';
     }
   };
-  main.addEventListener('touchend',endSwipe,{passive:true});
-  main.addEventListener('touchcancel',endSwipe,{passive:true});
+  stage.addEventListener('touchend',endSwipe,{passive:true});
+  stage.addEventListener('touchcancel',endSwipe,{passive:true});
 })();
 
 // [name, explanation, DC formulas, AC formulas]
