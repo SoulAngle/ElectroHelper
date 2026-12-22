@@ -1,5 +1,5 @@
-const CACHE = 'elab-v13';
-const FILES = ['./', 'index.html', 'manifest.json', 'icon-blue-192.png', 'icon-blue-512.png'];
+const CACHE = 'elab-v16';
+const FILES = ['./', 'index.html', 'manifest.json', 'icon-v4-192.png', 'icon-v4-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

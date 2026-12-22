@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ElectHelper</title>
+<title>ElectroHelper</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0c1424">
-<link rel="apple-touch-icon" href="icon-blue-192.png">
+<link rel="apple-touch-icon" href="icon-v4-192.png">
 <meta name="claude:search" content="אפליקציית לימוד אלקטרוניקה ותקשורת בעברית: 16 פרקי נושאים (כולל מערכות ספרתיות ושערים לוגיים), רכיבים, נוסחאון תקשורת ומחשבונים.">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -53,11 +53,30 @@ th{background:var(--bg);color:var(--cu);font-weight:700}
 td.gate-name{font-weight:700;direction:ltr;white-space:nowrap}
 td.gate-eq{direction:ltr;font-family:monospace;white-space:nowrap}
 .table-wrap{overflow-x:auto}
+.hero{position:relative;overflow:hidden;border-radius:18px;padding:22px 16px 14px;margin-bottom:12px;color:#fff;background:linear-gradient(130deg,#0b1f4d,#1d5fd1 55%,#0fb5c9);text-align:center;box-shadow:0 8px 24px #1d5fd155}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;fill:none}.hero .tr{stroke:#ffffff55;stroke-width:1.5}.hero .dot{fill:#7ff3ff;animation:blink 2.4s ease-in-out infinite}
+.hero .wave{stroke:#ffffff66;stroke-width:2;stroke-dasharray:90 14;animation:flow 3s linear infinite}
+.hero h1,.hero p{position:relative;margin:0;text-shadow:0 2px 8px #000a}.hero h1{font-size:2rem;letter-spacing:.5px}.hero p{font-size:.9rem;opacity:.95}
+@keyframes flow{to{stroke-dashoffset:-208}}@keyframes blink{50%{opacity:.2}}@keyframes pop{from{opacity:0;transform:translateY(-8px)}}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding:8px 0;background:var(--bg)}
+button{transition:transform .12s,background .2s,box-shadow .2s;border-radius:12px}button:active{transform:scale(.94)}
+button[aria-pressed=true]{background:linear-gradient(135deg,#1d5fd1,#0e93b5);color:#fff;border-color:transparent;box-shadow:0 4px 14px #1d5fd166}
+input,select{border-radius:12px}input:focus,select:focus{outline:2px solid var(--cu);outline-offset:1px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;box-shadow:0 2px 8px #0b1f4d14;animation:rise .3s both;transition:border-color .2s,box-shadow .2s}
+details:nth-child(2){animation-delay:.04s}details:nth-child(3){animation-delay:.08s}details:nth-child(4){animation-delay:.12s}details:nth-child(n+5){animation-delay:.16s}
+details[open]{box-shadow:0 8px 24px #1d5fd12e}details[open]>:not(summary){animation:pop .25s both}
+summary b{min-width:2em;text-align:center;border-radius:8px;margin-inline-end:8px;color:#fff;background:linear-gradient(135deg,#1d5fd1,#0e93b5)}
+code{background:var(--bg);border-radius:8px}output:not(:empty){background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<h1>ElectHelper</h1>
+<header class="hero"><svg viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g class="tr"><path d="M0 22H70l14 14h40M360 18H292l-16 16h-34M0 104h40l16-16h44M360 100h-60l-12-12h-30"/></g>
+<g class="dot"><circle cx="124" cy="36" r="3"/><circle cx="242" cy="34" r="3"/><circle cx="100" cy="88" r="3"/><circle cx="258" cy="88" r="3"/></g>
+<path class="wave" d="M0 62Q10 50 20 62T40 62Q50 36 60 62T80 62Q90 22 100 62T120 62Q130 36 140 62T160 62Q170 50 180 62T200 62Q210 36 220 62T240 62Q250 22 260 62T280 62Q290 36 300 62T320 62Q330 50 340 62T360 62"/></svg>
+<h1>ElectroHelper</h1><p>אלקטרוניקה ותקשורת בכיס</p></header>
 <nav>
   <button id="t1" aria-pressed="true">נושאים</button>
   <button id="t2" aria-pressed="false">מחשבונים</button>
@@ -136,15 +155,18 @@ $('q').oninput=draw;draw();
 const COMMS=[
 ["אותות מחזוריים ומושגי יסוד","Periodic Signals & Basics","תדר, זמן מחזור, מהירות זוויתית, אורך גל, מתח ממוצע, מתח יעיל (RMS) והמרת זוויות.","f = 1/T;ω = 2πf;λ = c/f;Veff = V/√2;P = Veff²/R = V²/(2R);Vav = (V1·T1 - V2·T2)/T;rad = deg·π/180","c = 3·10⁸ m/sec;f ביחידות Hz ו-T בשניות;עבור אות סינוס V הוא מתח השיא (אמפליטודה)"],
 ["זהויות טריגונומטריות שימושיות","Trig Identities","זהויות למכפלות של סינוס וקוסינוס לשימוש בניתוח ספקטראלי של אותות מאופננים.","sinα·cosβ = (sin(α+β)+sin(α-β))/2;cosα·cosβ = (cos(α+β)+cos(α-β))/2;sinα·sinβ = (cos(α-β)-cos(α+β))/2","שימושי במיוחד בפיתוח פסי צד ב-AM ובערבול (Mixing) במקלטים"],
-["אפנון תנופה (AM)","Amplitude Modulation","אפנון שבו אמפליטודת הגל הנושא משתנה בהתאם לאות המידע. כולל פסי צד (USB/LSB), הספקים, נצילות וגלאי מעטפת.","vAM(t) = Ac·(1 + ma·cos(ωm·t))·cos(ωc·t);ma = Am/Ac = (Vmax - Vmin)/(Vmax + Vmin);VUSB = VLSB = ma·Ac/2 = Am/2;BW = 2·fm,max;Pc = Ac²/(2R);PUSB = PLSB = Pc·ma²/4;PAM = Pc·(1 + ma²/2);η = 1/(1 + 2/ma²);1/fc < R·C < 1/(2·fm·ln((1+ma)/(1-ma)))","לאפנון תקין ללא עיוות נדרוש ma ≤ 1;נצילות מקסימלית ב-ma=1 היא 33.3%;בריבוי טונים: mT = √(m1² + m2² + ...);לתכנון גלאי מעטפת אופטימלי: τopt = √(τmin·τmax)"],
-["אפנון תדר (FM)","Frequency Modulation","אפנון שבו תדר הגל הנושא משתנה בהתאם לאות המידע. ההספק קבוע ואינו תלוי במקדם האפנון.","xFM(t) = Ac·cos(ωc·t + β·sin(ωm·t));Δf = kf·Am;β = Δf/fm = (kf·Am)/fm;PFM = Pc = Ac²/(2R);BW(Carson) = 2·(β + 1)·fm = 2·(Δf + fm);BW(Bessel) = 2·n·fm;fout = n·fc;Δfout = n·Δfin;SNRFM = (3·β²/2)·SNRAM","kf ביחידות Hz/V;במכפל תדר תדר המידע fm אינו משתנה;תקן FM מסחרי: fm,max=15kHz, Δf=75kHz, β=5, BW=200kHz;Pre/De-emphasis: fc = 1/(2πRC) (אירופה 50µs, ארה\"ב 75µs)"],
+["אפנון תנופה (AM)","Amplitude Modulation","אפנון שבו אמפליטודת הגל הנושא משתנה בהתאם לאות המידע. כולל פסי צד (USB/LSB), הספקים, נצילות וגלאי מעטפת.","vAM(t) = Vc·(1 + m·cos(ωm·t))·cos(ωc·t);m = Vm/Vc = (Vmax - Vmin)/(Vmax + Vmin);VUSB = VLSB = m·Vc/2 = Vm/2;BW = 2·fm,max;Pc = Vc²/(2R);PUSB = PLSB = Pc·m²/4;PAM = Pc·(1 + m²/2);η = 1/(1 + 2/m²);1/fc < R·C < 1/(2·fm·ln((1+m)/(1-m)))","לאפנון תקין ללא עיוות נדרוש m ≤ 1;נצילות מקסימלית ב-m=1 היא 33.3%;בריבוי טונים: mT = √(m1² + m2² + ...);לתכנון גלאי מעטפת אופטימלי: τopt = √(τmin·τmax)"],
+["אפנון תדר (FM)","Frequency Modulation","אפנון שבו תדר הגל הנושא משתנה בהתאם לאות המידע. ההספק קבוע ואינו תלוי במקדם האפנון.","xFM(t) = Vc·cos(ωc·t + β·sin(ωm·t));Δf = kf·Vm;β = Δf/fm = (kf·Vm)/fm;PFM = Pc = Vc²/(2R);BW(Carson) = 2·(β + 1)·fm = 2·(Δf + fm);BW(Bessel) = 2·n·fm;fout = n·fc;Δfout = n·Δfin;SNRFM = 3·β²·SNRAM","kf ביחידות Hz/V;במכפל תדר תדר המידע fm אינו משתנה;תקן FM מסחרי: fm,max=15kHz, Δf=75kHz, β=5, BW=200kHz;Pre/De-emphasis: fc = 1/(2πRC) (אירופה 50µs, ארה\"ב 75µs)"],
 ["מקלטים ומעגלי תהודה","Receivers & Resonance","מקלטי סופר-הטרודיין, תדר ביניים (IF), תדר ראי (בבואה), מעגלי תהודה מקביליים ודחיית תדר ראי.","fIF = fLO - fRF;fIM = fLO + fIF = fRF + 2·fIF;fIF1 = fLO1 - fRF;f0 = 1/(2π√(LC));BW = f0/Q;Q = Rp/(ω0·L) = Rp·√(C/L);a = 1/√(1 + Q²·(fIM/fRF - fRF/fIM)²);Cmax/Cmin = (fLO,max/fLO,min)²","תדר IF תקני: AM=455kHz, FM=10.7MHz (בהנחה ש-fLO > fRF);בסופר-הטרודיין כפול: fIF1 גבוה לדחיית ראי, fIF2 נמוך לברירות;יחס דחייה בדציבל: 20·log(a)"],
-["מתנדים סינוסואידליים","Sinusoidal Oscillators","תנאי ברקהאוזן לקיום תנודות ומתנדי LC: קולפיץ, הרטלי וקלאפ.","|β·A| ≥ 1;∠(β·A) = 0°;Colpitts: f0 = 1/(2π√(L·CT));Colpitts: CT = (C1·C2)/(C1+C2);Hartley: f0 = 1/(2π√(C·(L1+L2)));Clapp: 1/CT = 1/C1 + 1/C2 + 1/C3","קולפיץ: הופך מופע β=-C3/C2, שומר מופע β=C1/(C1+C2);הרטלי: הופך מופע β=-L2/L1, שומר מופע β=L2/(L1+L2);קלאפ: משפר יציבות תדר"],
+["מתנדים סינוסואידליים","Sinusoidal Oscillators","תנאי ברקהאוזן לקיום תנודות ומתנדי LC: קולפיץ, הרטלי וקלאפ.","|β·A| ≥ 1;∠(β·A) = 0°;Colpitts: f0 = 1/(2π√(L·CT));Colpitts: CT = (C1·C2)/(C1+C2);Hartley: f0 = 1/(2π√(C·(L1+L2)));Clapp: 1/CT = 1/C1 + 1/C2 + 1/C3","קולפיץ: הופך מופע β=−C1/C2 (או ההופכי, לפי מיקום המוצא), שומר מופע β=C1/(C1+C2);הרטלי: הופך מופע β=-L2/L1, שומר מופע β=L2/(L1+L2);קלאפ: משפר יציבות תדר"],
 ["רעש, דציבלים ומנחתים","Noise, dB & Attenuators","המרה לדציבלים, רעש תרמי (Johnson), יחס אות לרעש (SNR), גורם וספרת רעש, נוסחת פריס ומנחתים.","X(dB) = 10·log(x);X(dBm) = X(dBW) + 30;Vn = √(4·k·T·BW·R);Ni = k·T·BW;SNR(dB) = 10·log(Ps/Pn);F = SNRin/SNRout;NF(dB) = 10·log(F);Pno = Pni·G·F;FT = F1 + (F2-1)/G1 + (F3-1)/(G1·G2);GL = 1/L;FL = L","k = 1.38·10⁻²³ J/K, T[K] = T[°C] + 273;חשוב: בנוסחת פריס חובה להציב יחסים לינאריים (לא ב-dB!);למנחת/כבל L ≥ 1 הוא ניחות לינארי"],
-["תקשורת ספרתית ואנטנות","Digital Comms & Antennas","משפט נייקוויסט לקצב סימנים וסיביות, ונוסחאות בסיס לאנטנות.","D ≤ 2·BW;R = D·log2(M);M = 2^n;P* = P/(4πR²);η = Rr/(Rr + Rd);D = P/Pt;Ap = η·D","D ביחידות baud, R ביחידות bps;P* היא צפיפות הספק ביחידות W/m²;Ap הוא הגבר ההספק של האנטנה"]
+["תקשורת ספרתית ואנטנות","Digital Comms & Antennas","משפט נייקוויסט לקצב סימנים וסיביות, ונוסחאות בסיס לאנטנות.","D ≤ 2·BW;R = D·log2(M);M = 2^n;P* = P/(4πR²);η = Rr/(Rr + Rd);D = P/Pt;Ap = η·D","D ביחידות baud, R ביחידות bps;P* היא צפיפות הספק ביחידות W/m²;Ap הוא הגבר ההספק של האנטנה"],
+["DSB ו-SSB","Double / Single Sideband","שידור בלי גל נושא. DSB משדר את שני פסי הצד, ו-SSB מעביר אחד מהם דרך BPF. שניהם דורשים גילוי סינכרוני.","vDSB = (Vm·Vc/2)·(cos(2π(fc+fm)t) + cos(2π(fc−fm)t));BW(DSB) = 2·fm;PDSB = VLSB²/(2R) + VUSB²/(2R);BW(SSB) = fm;η = 100%","נצילות 100%, כי כל ההספק בפסי הצד;SSB חוסך חצי מרוחב הפס"],
+["רעש פנימי, סידור אופטימלי ומקלטים","Internal noise & receivers","רעש שהמגבר מוסיף, מידת הרעש לסידור מגברים, ותדרים במקלט בהמרה כפולה.","NI = k·T·BW·G·(F−1);No = k·T·BW·G·F;M = (F−1)/(1−1/G);Q = ω0·L/rs;Rp = (1+Q²)·rs;fLO1 = fRF + fIF1;fLO2 = fIF1 ± fIF2","מסדרים מגברים מ-M נמוך לגבוה, ומנחת בסוף;אין להשתמש ב-M כשהמנחת בין המגברים;רגישות נקבעת בעיקר במגבר ה-RF, ברירות בדרגת IF, נאמנות בעיקר ב-PA"],
+["שרטוטי מלבנים","Block diagrams","משדר FM, מקלט ישיר ומקלט סופר-הטרודיין.","f = n·fc1;β = n·β1;Δf = n·Δf1","fm אינו משתנה במכפל התדר","FM TX:\nm(t)>[LPF]>[VCO]>[x n]>[PA]>ANT\n\nDirect RX:\nANT>[RF 1]>[RF n]>[DET]>[AF]>SPK\n\nSuperhet:\nANT>[RF]>(MIX)>[IF]>[DET]>[PA]>SPK\n            ^\n          [LO]"],
 ];
 function drawComms(){const s=$('q3').value.trim().toLowerCase();
-$('clist').innerHTML=COMMS.map((c,i)=>!s||c.join(' ').toLowerCase().includes(s)?`<details><summary><b>${i+1}</b>${c[0]}</summary><div class="en">${c[1]}</div><p>${c[2]}</p>${c[3].split(';').map(f=>`<code>${f}</code>`).join('')}<ul>${c[4].split(';').map(p=>`<li>${p}</li>`).join('')}</ul></details>`:'').join('')||'<p>לא נמצא נושא בתקשורת. נסה למשל FM או פריס.</p>'}
+$('clist').innerHTML=COMMS.map((c,i)=>!s||c.join(' ').toLowerCase().includes(s)?`<details><summary><b>${i+1}</b>${c[0]}</summary><div class="en">${c[1]}</div><p>${c[2]}</p>${c[3].split(';').map(f=>`<code>${f}</code>`).join('')}<ul>${c[4].split(';').map(p=>`<li>${p}</li>`).join('')}</ul>${c[5]?`<pre dir="ltr">${c[5].replace(/>/g,'&gt;')}</pre>`:''}</details>`:'').join('')||'<p>לא נמצא נושא בתקשורת. נסה למשל FM או פריס.</p>'}
 $('q3').oninput=drawComms;drawComms();
 
 const fmt=(v,u)=>{if(!isFinite(v))return'—';if(v===0)return'0 '+u;for(const[m,p]of[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']])if(Math.abs(v)>=m)return+(v/m).toFixed(3)+' '+p+u;return v.toPrecision(3)+' '+u};
@@ -163,8 +185,12 @@ const K=[
 ["מציאת ND ב-ADC (מ-Vin)",[["Vin",2.5,"V",""],["Vref",5,"V",""],["N (bits)",10]],(vin,vref,n)=>{const levels=2**n;const nd=Math.round((vin/vref)*levels);return `Vin = ND · (Vref / 2^N) → ND = ${nd} (≈ ${(vin/vref*levels).toFixed(2)})`},true],
 ["המרת יחס לינארי ל-dB",[["יחס (x)",10]],x=>'X = '+(10*Math.log10(x)).toFixed(2)+' dB',true],
 ["המרת dB למספר רגיל",[["X (dB)",10]],db=>`x = 10^(dB/10) = ${Math.pow(10,db/10).toPrecision(4)} (הספק) | 10^(dB/20) = ${Math.pow(10,db/20).toPrecision(4)} (מתח/זרם)`,false],
-["נצילות AM (לפי ma)",[["ma (0-1)",0.8]],m=>'η = '+((1/(1+2/(m*m)))*100).toFixed(2)+'%',true],
-["רוחב פס FM (קרסון)",[["Δf",75,"Hz","k"],["fm",15,"Hz","k"]],(df,fm)=>'β = '+(df/fm).toFixed(2)+' | BW = '+fmt(2*(df+fm),'Hz'),true]];
+["נצילות AM (לפי m)",[["m (0-1)",0.8]],m=>'η = '+((1/(1+2/(m*m)))*100).toFixed(2)+'%',true],
+["רוחב פס FM (קרסון)",[["Δf",75,"Hz","k"],["fm",15,"Hz","k"]],(df,fm)=>'β = '+(df/fm).toFixed(2)+' | BW = '+fmt(2*(df+fm),'Hz'),true],
+["הספק ונצילות AM",[["Vc",10,"V",""],["m",0.2],["R",50,"Ω",""]],(v,m,r)=>{const p=v*v/(2*r);return 'Pc = '+fmt(p,'W')+' | P = '+fmt(p*(1+m*m/2),'W')+' | η = '+(100*m*m/(2+m*m)).toFixed(2)+'%'},true],
+["פריס: שני מגברים",[["G1 (dB)",10],["NF1 (dB)",3],["NF2 (dB)",5]],(g,a,b)=>{const f=x=>10**(x/10);return 'NF = '+(10*Math.log10(f(a)+(f(b)-1)/f(g))).toFixed(3)+' dB'},false],
+["תדר מתנד ותדר ראי",[["fRF",600,"Hz","k"],["fIF",455,"Hz","k"]],(r,i)=>'fLO = '+fmt(r+i,'Hz')+' | fIM = '+fmt(r+2*i,'Hz'),true],
+["RC לגלאי מעטפת",[["fc",500,"Hz","k"],["fm",2.5,"Hz","k"],["m (<1)",0.4]],(c,f,m)=>{if(m>=1)return 'm חייב להיות קטן מ-1';const a=1/c,b=1/(2*f*Math.log((1+m)/(1-m)));return 'τmin = '+fmt(a,'s')+' | τmax = '+fmt(b,'s')+' | τopt = '+fmt(Math.sqrt(a*b),'s')},true]];
 $('sel').innerHTML=K.map((k,i)=>`<option value="${i}">${k[0]}</option>`).join('');
 function run(){
   const calc=K[$('sel').value];
