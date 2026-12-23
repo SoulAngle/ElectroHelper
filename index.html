@@ -88,6 +88,37 @@ td.gate-eq{direction:ltr;font-family:monospace;white-space:nowrap}
 nav{grid-template-columns:repeat(3,1fr)!important}
 
 details code{display:block;direction:ltr;text-align:left;margin:6px 0;padding:8px 12px;border-radius:10px;line-height:1.55;font-size:.96em;overflow-x:auto;white-space:nowrap}
+
+.gates-table th,.gates-table td{border:1px solid var(--line);padding:7px 6px}
+.gates-table thead th{background:rgba(250,204,21,.12);font-weight:700}
+.gates-table tbody tr:nth-child(even) td:not(.v1):not(.v0){background:rgba(255,255,255,.03)}
+.gates-table td.v1,.v1{background:rgba(34,197,94,.22);color:#bbf7d0;font-weight:700}
+.gates-table td.v0,.v0{background:rgba(239,68,68,.16);color:#fecaca;font-weight:600}
+
+/* === v36 Additions: Matrix 3x3, Glossary, K-map === */
+.eh-panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.eh-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.eh-btn{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.9em}
+.eh-btn.active,.eh-btn:hover{border-color:var(--cu);background:rgba(250,204,21,.16)}
+.mat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0;direction:ltr}
+.mat-grid input,.kmap-input{width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 6px;text-align:center;font-size:.95em;font-family:inherit}
+.mat-grid.g2{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mat-out{background:rgba(250,204,21,.08);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;direction:ltr;text-align:left;font-family:monospace;font-size:.92em;line-height:1.55;white-space:pre-wrap}
+.gloss-search{width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:.95em;margin-bottom:10px;font-family:inherit}
+.gloss-item{border-bottom:1px solid var(--line);padding:8px 2px}
+.gloss-item:last-child{border-bottom:none}
+.gloss-term{font-weight:700;color:var(--cu)}
+.kmap-wrap{overflow-x:auto;margin:10px 0}
+.kmap-tbl{border-collapse:collapse;margin:0 auto;direction:ltr;text-align:center;font-size:.95em}
+.kmap-tbl th,.kmap-tbl td{border:1px solid var(--line);width:54px;height:46px;padding:4px;position:relative}
+.kmap-tbl th{background:rgba(250,204,21,.12);font-weight:700;font-size:.82em;height:34px}
+.kmap-tbl td.cell{cursor:pointer;user-select:none;font-weight:700;font-size:1.05em;transition:transform .08s}
+.kmap-tbl td.cell:active{transform:scale(.95)}
+.kmap-tbl td.v1{background:rgba(34,197,94,.20);color:#bbf7d0}
+.kmap-tbl td.v0{background:rgba(239,68,68,.10);color:var(--mute)}
+.kmap-tbl td.vx{background:rgba(250,204,21,.22);color:#fef08a}
+.kmap-idx{position:absolute;top:2px;left:4px;font-size:.64em;opacity:.65;font-weight:400}
+.kmap-grp-badge{display:inline-block;padding:2px 8px;border-radius:8px;margin:3px 4px 3px 0;font-size:.85em;font-weight:700;direction:ltr}
 </style>
 </head>
 <body>
@@ -124,6 +155,56 @@ details code{display:block;direction:ltr;text-align:left;margin:6px 0;padding:8p
   <output id="rout"></output>
 </section>
 </div>
+
+<section id="eh-tools-v36" class="eh-panel" style="margin:16px 10px 26px">
+  <h3 style="margin-top:0">ארגז כלים מתקדם (v36)</h3>
+  <div class="eh-tabs">
+    <button type="button" class="eh-btn active" onclick="ehShowTab('kmap',this)">מפת קרנו (עד 4 משתנים)</button>
+    <button type="button" class="eh-btn" onclick="ehShowTab('mat',this)">פותר מטריצה (2×2 / 3×3)</button>
+    <button type="button" class="eh-btn" onclick="ehShowTab('gloss',this)">מילון מושגים</button>
+  </div>
+
+  <!-- K-MAP SOLVER -->
+  <div id="eh-tab-kmap">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+      <label>מספר משתנים:
+        <select id="km-vars" onchange="kmBuild()" class="eh-btn" style="padding:4px 8px">
+          <option value="2">2 (A, B)</option>
+          <option value="3">3 (A, B, C)</option>
+          <option value="4" selected>4 (A, B, C, D)</option>
+        </select>
+      </label>
+      <button type="button" class="eh-btn" onclick="kmClear()">נקה</button>
+      <button type="button" class="eh-btn" onclick="kmPreset()">דוגמה (3 משתנים)</button>
+    </div>
+    <p style="font-size:.84em;opacity:.8;margin:4px 0 8px">לחץ על תא במפה כדי להחליף בין <b>0</b> → <b>1</b> → <b>X (Don't Care)</b>.</p>
+    <div id="km-grid" class="kmap-wrap"></div>
+    <div id="km-out" class="mat-out" dir="rtl" style="text-align:right"></div>
+  </div>
+
+  <!-- MATRIX SOLVER -->
+  <div id="eh-tab-mat" style="display:none">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+      <label>גודל מערכת:
+        <select id="mt-size" onchange="mtBuild()" class="eh-btn" style="padding:4px 8px">
+          <option value="2">2×2 (A·X = B)</option>
+          <option value="3" selected>3×3 (קרמר / צמתים / חוגים)</option>
+        </select>
+      </label>
+      <button type="button" class="eh-btn" onclick="mtSolve()">פתור</button>
+      <button type="button" class="eh-btn" onclick="mtClear()">אפס</button>
+    </div>
+    <div id="mt-inputs"></div>
+    <div id="mt-out" class="mat-out"></div>
+  </div>
+
+  <!-- GLOSSARY -->
+  <div id="eh-tab-gloss" style="display:none">
+    <input id="gl-q" type="search" class="gloss-search" placeholder="חפש מושג או קיצור (למשל: SNR, תבנין, Nyquist, Pull-up...)" oninput="glRender()">
+    <div id="gl-list" style="max-height:360px;overflow-y:auto"></div>
+  </div>
+</section>
+
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -150,18 +231,92 @@ const C=[
 ["מחשבים ותקשורת","Computers & data links","ארכיטקטורה, buses, interrupts, DMA, ‏UART, SPI, I²C, USB, CAN.","UART 8N1: bytes/s = baud/10","I²C דורש pull-up. ‏SPI מהיר יותר ודורש CS לכל התקן."],
 ["מיקרו-בקרים","Microcontrollers","GPIO, timers, PWM, ADC, פסיקות, חיבור חיישנים ופיתוח firmware.","Vavg = D·Vcc;f(PWM) = fclk/(N·256)","קבל 100nF צמוד לכל פין הזנה."]];
 
-const GATES_TABLE = `<div class="table-wrap"><table>
-<thead><tr><th>שער</th><th>משוואה</th><th>A=0, B=0</th><th>A=0, B=1</th><th>A=1, B=0</th><th>A=1, B=1</th></tr></thead>
+const GATES_TABLE = `<div class="table-wrap" style="overflow-x:auto;margin:10px 0">
+<table class="gates-table" style="width:100%;border-collapse:collapse;text-align:center;font-size:.94em">
+<thead>
+  <tr>
+    <th style="padding:8px 6px;text-align:right">שער</th>
+    <th style="padding:8px 6px">משוואה</th>
+    <th style="padding:8px 6px">כלל קצר</th>
+    <th style="padding:8px 6px">0,0</th>
+    <th style="padding:8px 6px">0,1</th>
+    <th style="padding:8px 6px">1,0</th>
+    <th style="padding:8px 6px">1,1</th>
+  </tr>
+</thead>
 <tbody>
-<tr><td class="gate-name">NOT</td><td class="gate-eq">A'</td><td colspan="2">1 (A=0)</td><td colspan="2">0 (A=1)</td></tr>
-<tr><td class="gate-name">BUF</td><td class="gate-eq">A</td><td colspan="2">0 (A=0)</td><td colspan="2">1 (A=1)</td></tr>
-<tr><td class="gate-name">AND</td><td class="gate-eq">A·B</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
-<tr><td class="gate-name">OR</td><td class="gate-eq">A+B</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
-<tr><td class="gate-name">NAND</td><td class="gate-eq">(A·B)'</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
-<tr><td class="gate-name">NOR</td><td class="gate-eq">(A+B)'</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
-<tr><td class="gate-name">XOR</td><td class="gate-eq">A⊕B</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
-<tr><td class="gate-name">XNOR</td><td class="gate-eq">(A⊕B)'</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
-</tbody></table></div>`;
+  <tr>
+    <td class="gate-name" style="text-align:right;font-weight:700">BUFFER</td>
+    <td class="gate-eq" dir="ltr">Y = A</td>
+    <td style="text-align:right">מעתיק כניסה A</td>
+    <td colspan="2" class="v0">0 (A=0)</td>
+    <td colspan="2" class="v1">1 (A=1)</td>
+  </tr>
+  <tr>
+    <td class="gate-name" style="text-align:right;font-weight:700">NOT</td>
+    <td class="gate-eq" dir="ltr">Y = A'</td>
+    <td style="text-align:right">הופך את A</td>
+    <td colspan="2" class="v1">1 (A=0)</td>
+    <td colspan="2" class="v0">0 (A=1)</td>
+  </tr>
+  <tr>
+    <td class="gate-name" style="text-align:right;font-weight:700">AND</td>
+    <td class="gate-eq" dir="ltr">Y = A·B</td>
+    <td style="text-align:right">1 רק אם שניהם 1</td>
+    <td class="v0">0</td>
+    <td class="v0">0</td>
+    <td class="v0">0</td>
+    <td class="v1">1</td>
+  </tr>
+  <tr>
+    <td class="gate-name" style="text-align:right;font-weight:700">NAND</td>
+    <td class="gate-eq" dir="ltr">Y = (A·B)'</td>
+    <td style="text-align:right">0 רק אם שניהם 1</td>
+    <td class="v1">1</td>
+    <td class="v1">1</td>
+    <td class="v1">1</td>
+    <td class="v0">0</td>
+  </tr>
+  <tr>
+    <td class="gate-name" style="text-align:right;font-weight:700">OR</td>
+    <td class="gate-eq" dir="ltr">Y = A+B</td>
+    <td style="text-align:right">1 אם לפחות אחד 1</td>
+    <td class="v0">0</td>
+    <td class="v1">1</td>
+    <td class="v1">1</td>
+    <td class="v1">1</td>
+  </tr>
+  <tr>
+    <td class="gate-name" style="text-align:right;font-weight:700">NOR</td>
+    <td class="gate-eq" dir="ltr">Y = (A+B)'</td>
+    <td style="text-align:right">1 רק אם שניהם 0</td>
+    <td class="v1">1</td>
+    <td class="v0">0</td>
+    <td class="v0">0</td>
+    <td class="v0">0</td>
+  </tr>
+  <tr>
+    <td class="gate-name" style="text-align:right;font-weight:700">XOR</td>
+    <td class="gate-eq" dir="ltr">Y = A⊕B</td>
+    <td style="text-align:right">1 כשהכניסות שונות</td>
+    <td class="v0">0</td>
+    <td class="v1">1</td>
+    <td class="v1">1</td>
+    <td class="v0">0</td>
+  </tr>
+  <tr>
+    <td class="gate-name" style="text-align:right;font-weight:700">XNOR</td>
+    <td class="gate-eq" dir="ltr">Y = (A⊕B)'</td>
+    <td style="text-align:right">1 כשהכניסות שוות</td>
+    <td class="v1">1</td>
+    <td class="v0">0</td>
+    <td class="v0">0</td>
+    <td class="v1">1</td>
+  </tr>
+</tbody>
+</table>
+<p style="font-size:.82em;opacity:.8;margin:6px 2px 0">סדר הכניסות בעמודות: <span dir="ltr">(A, B)</span> · <span class="v1" style="padding:1px 6px;border-radius:6px">1 = אמת / HIGH</span> · <span class="v0" style="padding:1px 6px;border-radius:6px">0 = שקר / LOW</span></p>
+</div>`;
 
 const X=[
 ["KCL: סכום הזרמים בצומת אפס. KVL: סכום המתחים בלולאה אפס.;Thévenin: כל רשת לינארית שקולה למקור מתח ונגד טורי.;קבל מתנגד לשינוי מתח, סליל לשינוי זרם.","RC: ‏10kΩ ו-100µF נותנים τ = 1s. אחרי 5τ הטעינה מעל 99%.","מדידה במכשיר בעל התנגדות נמוכה מעמיסה את המעגל ומשנה את התוצאה."],
@@ -629,5 +784,275 @@ if(m)d.insertAdjacentHTML('beforeend','<h3>עוד על הרכיב</h3><ul>'+M[m]
 ['plist','list'].forEach(i=>new MutationObserver(add).observe(document.getElementById(i),{childList:true,subtree:true}));add();
 })();
 </script>
+
+<script>
+// === v36 Tools ===
+function ehShowTab(id, btn){
+  ['kmap','mat','gloss'].forEach(t=>{
+    const el=document.getElementById('eh-tab-'+t);
+    if(el) el.style.display=(t===id?'block':'none');
+  });
+  document.querySelectorAll('#eh-tools-v36 .eh-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+
+// --- 1) MATRIX SOLVER (2x2 & 3x3 Cramer) ---
+function mtBuild(){
+  const n=+document.getElementById('mt-size').value;
+  const wrap=document.getElementById('mt-inputs');
+  const vars=n===2?['x','y']:['x','y','z'];
+  let h=`<div class="mat-grid ${n===2?'g2':''}">`;
+  for(let r=0;r<n;r++){
+    for(let c=0;c<n;c++){
+      const def=(r===c?1:0);
+      h+=`<input id="m_${r}_${c}" type="number" step="any" placeholder="a${r+1}${c+1}" value="${def}">`;
+    }
+    h+=`<input id="b_${r}" type="number" step="any" placeholder="b${r+1}" value="${r+1}" style="border-color:var(--cu)">`;
+  }
+  h+=`</div><div style="font-size:.82em;opacity:.75;text-align:left" dir="ltr">Columns: ${vars.join(' , ')} | RHS (yellow border)</div>`;
+  wrap.innerHTML=h;
+  mtSolve();
+}
+function mtClear(){
+  document.querySelectorAll('#mt-inputs input').forEach(i=>i.value=0);
+  mtSolve();
+}
+function det3(m){
+  return m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])
+        -m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])
+        +m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+}
+function mtSolve(){
+  const n=+document.getElementById('mt-size').value;
+  const out=document.getElementById('mt-out');
+  const A=[],B=[];
+  for(let r=0;r<n;r++){
+    const row=[];
+    for(let c=0;c<n;c++) row.push(parseFloat(document.getElementById(`m_${r}_${c}`).value)||0);
+    A.push(row);
+    B.push(parseFloat(document.getElementById(`b_${r}`).value)||0);
+  }
+  const f=v=>(Math.abs(v)<1e-10?0:Number(v.toFixed(4)));
+  if(n===2){
+    const d=A[0][0]*A[1][1]-A[0][1]*A[1][0];
+    if(Math.abs(d)<1e-12){out.textContent='Δ = 0  (אין פתרון יחיד)';return;}
+    const dx=B[0]*A[1][1]-A[0][1]*B[1];
+    const dy=A[0][0]*B[1]-B[0]*A[1][0];
+    out.textContent=`Δ  = ${f(d)}\nΔx = ${f(dx)}\nΔy = ${f(dy)}\n\nx = ${f(dx/d)}\ny = ${f(dy/d)}`;
+  } else {
+    const d=det3(A);
+    if(Math.abs(d)<1e-12){out.textContent='Δ = 0  (אין פתרון יחיד)';return;}
+    const rep=col=>A.map((row,r)=>row.map((v,c)=>c===col?B[r]:v));
+    const dx=det3(rep(0)), dy=det3(rep(1)), dz=det3(rep(2));
+    out.textContent=`Δ  = ${f(d)}\nΔx = ${f(dx)}\nΔy = ${f(dy)}\nΔz = ${f(dz)}\n\nx = ${f(dx/d)}\ny = ${f(dy/d)}\nz = ${f(dz/d)}`;
+  }
+}
+
+// --- 2) GLOSSARY ---
+const GLOSSARY=[
+  ['SNR','Signal-to-Noise Ratio','יחס אות לרעש. מבטא פי כמה האות הרצוי חזק מהרעש (לרוב בדציבלים dB).'],
+  ['CMRR','Common-Mode Rejection Ratio','יחס דחיית אות משותף במגבר שרת/דיפרנציאלי — ככל שגבוה יותר, כך המגבר מדכא רעש זהה בשתי הכניסות.'],
+  ['Fan-out','Fan-out','מספר כניסות של שערים לוגיים שאפשר לחבר למוצא של שער אחד בלי לפגוע ברמות המתח.'],
+  ['Pull-up / Pull-down','Pull-up / Pull-down Resistor','נגד שמקבע רגל כניסה לרמה לוגית ידועה (VCC או GND) כדי למנוע מצב "צף" (Floating).'],
+  ['Flyback Diode','Flyback / Freewheeling Diode','דיודה במקביל לסליל/ממסר לפריקת זרם ההשראה בזמן ניתוק, להגן על טרנזיסטור המיתוג.'],
+  ['Nyquist','Nyquist Rate','תדר דגימה מינימלי: לפחות פי 2 מהתדר הגבוה ביותר באות כדי למנוע Aliasing.'],
+  ['Duty Cycle','Duty Cycle','אחוז הזמן שבו אות מחזורי נמצא ברמה גבוהה (HIGH) מתוך זמן מחזור שלם.'],
+  ['THD','Total Harmonic Distortion','אחוז העיוות ההרמוני הכולל באות AC או במגבר.'],
+  ['ESR','Equivalent Series Resistance','התנגדות טורית שקולה פנימית של קבל (משפיעה על חימום וסינון תדר גבוה).'],
+  ['Debouncing','Switch Debouncing','ביטול רעשי מגע (קפיצות מהירות 0/1) בלחיצת כפתור מכני — בחומרה (RC) או בתוכנה.'],
+  ['Thévenin','משפט תבנין','ייצוג כל רשת לינארית דו-הדקית כמקור מתח שקול E_TH בטור לנגד R_TH.'],
+  ['Norton','משפט נורטון','ייצוג כל רשת לינארית דו-הדקית כמקור זרם I_N במקביל לנגד R_TH.'],
+  ['Slew Rate','Slew Rate (SR)','קצב השינוי המרבי של מתח מוצא במגבר שרת (לרוב ב־V/µs).'],
+  ['BW','Bandwidth','רוחב פס — תחום התדרים בין נקודות ‎−3 dB שבו המערכת פועלת כנדרש.'],
+  ['I²C / SPI / UART','Communication Protocols','פרוטוקולי תקשורת טוריים נפוצים בין מיקרו-בקר לרכיבים היקפיים.'],
+  ['Aliasing','Aliasing','עיוות דגימה שנוצר כשתדר הדגימה נמוך מפעמיים התדר המרבי באות.'],
+  ['Hysteresis','Hysteresis (Schmitt Trigger)','פער בין סף עלייה לסף ירידה שמונע מיתוגי שווא מרעש.'],
+  ['Active-Low','Active-Low','כניסה או יציאה שמופעלת דווקא ברמה לוגית 0 (מסומנת לרוב עם קו עליון או /).'],
+  ['Open-Drain / Open-Collector','Open-Drain / Open-Collector','סוג מוצא שמושך רק לאדמה (0) ומצריך נגד Pull-up כדי להגיע לרמה 1.']
+];
+function glRender(){
+  const q=(document.getElementById('gl-q').value||'').trim().toLowerCase();
+  const list=document.getElementById('gl-list');
+  const items=GLOSSARY.filter(g=>!q||g.join(' ').toLowerCase().includes(q));
+  if(!items.length){list.innerHTML='<p style="opacity:.7">לא נמצאו תוצאות.</p>';return;}
+  list.innerHTML=items.map(g=>`<div class="gloss-item"><div class="gloss-term">${g[0]} <span style="opacity:.7;font-weight:400;font-size:.86em">— ${g[1]}</span></div><div style="font-size:.92em;margin-top:2px">${g[2]}</div></div>`).join('');
+}
+
+// --- 3) KARNAUGH MAP SOLVER (2, 3, 4 vars) ---
+let kmVals=new Array(16).fill(0);
+const GRP_COLORS=['rgba(56,189,248,.45)','rgba(244,114,182,.45)','rgba(167,139,250,.45)','rgba(251,146,60,.45)','rgba(74,222,128,.45)','rgba(250,204,21,.50)'];
+const VAR_NAMES=['A','B','C','D'];
+
+function kmGray(bits){return bits===1?[0,1]:[0,1,3,2];}
+function kmBuild(){
+  const n=+document.getElementById('km-vars').value;
+  const maxIdx=1<<n;
+  for(let i=maxIdx;i<16;i++) kmVals[i]=0;
+  kmRender();
+}
+function kmClear(){kmVals.fill(0);kmRender();}
+function kmPreset(){
+  document.getElementById('km-vars').value='3';
+  kmVals.fill(0);
+  [0,1,2,4].forEach(i=>kmVals[i]=1);
+  kmRender();
+}
+function kmToggle(idx){
+  kmVals[idx]=kmVals[idx]===0?1:(kmVals[idx]===1?2:0);
+  kmRender();
+}
+function popcnt(x){let c=0;while(x){c+=x&1;x>>=1;}return c;}
+function termToStr(mask, val, n){
+  // mask bit=1 means variable is DON'T CARE (eliminated)
+  let s='';
+  for(let b=n-1;b>=0;b--){
+    if((mask>>b)&1) continue;
+    const v=VAR_NAMES[n-1-b];
+    s+=((val>>b)&1)?v:(v+"'");
+  }
+  return s||'1';
+}
+function mintermToFull(idx, n){
+  let s='';
+  for(let b=n-1;b>=0;b--){
+    const v=VAR_NAMES[n-1-b];
+    s+=((idx>>b)&1)?v:(v+"'");
+  }
+  return s;
+}
+function kmSolve(n){
+  const maxIdx=1<<n;
+  const ones=[], dcs=[];
+  for(let i=0;i<maxIdx;i++){
+    if(kmVals[i]===1) ones.push(i);
+    else if(kmVals[i]===2) dcs.push(i);
+  }
+  if(!ones.length) return {sopFull:'0', minSOP:'0', groups:[]};
+  if(ones.length+dcs.length===maxIdx) return {sopFull:ones.map(i=>mintermToFull(i,n)).join(' + '), minSOP:'1', groups:[{mask:(1<<n)-1,val:0,cells:Array.from({length:maxIdx},(_,i)=>i),label:'1 (כל התאים)'}]};
+
+  // Quine-McCluskey prime implicants
+  let curr=new Map();
+  [...ones,...dcs].forEach(m=>curr.set(m+':0',{val:m,mask:0,used:false}));
+  const primes=[];
+  while(curr.size){
+    const next=new Map();
+    const arr=[...curr.values()];
+    for(let i=0;i<arr.length;i++){
+      for(let j=i+1;j<arr.length;j++){
+        if(arr[i].mask===arr[j].mask){
+          const diff=arr[i].val^arr[j].val;
+          if(diff && (diff&(diff-1))===0){
+            arr[i].used=arr[j].used=true;
+            const nmask=arr[i].mask|diff;
+            const nval=arr[i].val & ~nmask;
+            next.set(nval+':'+nmask,{val:nval,mask:nmask,used:false});
+          }
+        }
+      }
+    }
+    arr.forEach(p=>{if(!p.used) primes.push(p);});
+    curr=next;
+  }
+  // Map primes to covered ones
+  const covers=primes.map(p=>{
+    const cells=[];
+    for(let i=0;i<maxIdx;i++) if((i&~p.mask)===p.val) cells.push(i);
+    return {mask:p.mask,val:p.val,cells,onesCells:cells.filter(c=>kmVals[c]===1)};
+  }).filter(p=>p.onesCells.length>0);
+
+  // Greedy + essential prime implicants cover
+  const uncovered=new Set(ones);
+  const chosen=[];
+  // Essential first
+  let progress=true;
+  while(progress){
+    progress=false;
+    for(const m of [...uncovered]){
+      const holders=covers.filter(p=>p.onesCells.includes(m));
+      if(holders.length===1){
+        const p=holders[0];
+        if(!chosen.includes(p)){
+          chosen.push(p);
+          p.onesCells.forEach(c=>uncovered.delete(c));
+          progress=true;
+        }
+      }
+    }
+  }
+  // Greedy for remaining
+  while(uncovered.size){
+    let best=null, bestCount=-1, bestSize=-1;
+    for(const p of covers){
+      if(chosen.includes(p)) continue;
+      const cnt=p.onesCells.filter(c=>uncovered.has(c)).length;
+      if(cnt>bestCount || (cnt===bestCount && p.cells.length>bestSize)){
+        best=p; bestCount=cnt; bestSize=p.cells.length;
+      }
+    }
+    if(!best) break;
+    chosen.push(best);
+    best.onesCells.forEach(c=>uncovered.delete(c));
+  }
+  const sizeName=k=>k===1?'בודד (1)':k===2?'זוג (2)':k===4?'רביעייה (4)':k===8?'שמינייה (8)':k===16?'קבוצה של 16':`קבוצה (${k})`;
+  const groups=chosen.map(p=>({...p,expr:termToStr(p.mask,p.val,n),sizeLbl:sizeName(p.cells.length)}));
+  return {
+    sopFull:ones.map(i=>mintermToFull(i,n)).join(' + '),
+    minSOP:groups.map(g=>g.expr).join(' + ')||'0',
+    groups
+  };
+}
+function kmRender(){
+  const n=+document.getElementById('km-vars').value;
+  const rBits=n===4?2:1, cBits=n===2?1:2;
+  const rGray=kmGray(rBits), cGray=kmGray(cBits);
+  const rLabel=n===2?'A':(n===3?'A':'AB');
+  const cLabel=n===2?'B':(n===3?'BC':'CD');
+  const res=kmSolve(n);
+
+  // Map cell -> list of group colors
+  const cellColors={};
+  res.groups.forEach((g,gi)=>{
+    const col=GRP_COLORS[gi%GRP_COLORS.length];
+    g.cells.forEach(c=>{
+      if(!cellColors[c]) cellColors[c]=[];
+      cellColors[c].push(col);
+    });
+  });
+
+  const bin=(x,b)=>x.toString(2).padStart(b,'0');
+  let h=`<table class="kmap-tbl"><thead><tr><th>${rLabel}\\${cLabel}</th>`;
+  cGray.forEach(c=>h+=`<th>${bin(c,cBits)}</th>`);
+  h+=`</tr></thead><tbody>`;
+  rGray.forEach(r=>{
+    h+=`<tr><th>${bin(r,rBits)}</th>`;
+    cGray.forEach(c=>{
+      const idx=(r<<cBits)|c;
+      const v=kmVals[idx];
+      const cls=v===1?'v1':(v===2?'vx':'v0');
+      const disp=v===2?'X':v;
+      const cols=cellColors[idx]||[];
+      const style=cols.length?`box-shadow:${cols.map((col,i)=>`inset 0 0 0 ${(i+1)*3}px ${col}`).join(',')}`:'';
+      h+=`<td class="cell ${cls}" style="${style}" onclick="kmToggle(${idx})"><span class="kmap-idx">${idx}</span>${disp}</td>`;
+    });
+    h+=`</tr>`;
+  });
+  h+=`</tbody></table>`;
+  document.getElementById('km-grid').innerHTML=h;
+
+  const gHtml=res.groups.length
+    ? res.groups.map((g,gi)=>`<span class="kmap-grp-badge" style="background:${GRP_COLORS[gi%GRP_COLORS.length]};color:#0f0f12">${g.sizeLbl}: ${g.expr} [${g.cells.join(',')}]</span>`).join(' ')
+    : '<span style="opacity:.7">אין קבוצות (הפעל תאים במפה)</span>';
+
+  document.getElementById('km-out').innerHTML=
+    `<div><b>פונקציה מלאה (SOP):</b> <span dir="ltr" style="font-family:monospace">${res.sopFull}</span></div>`+
+    `<div style="margin-top:6px"><b>פונקציה מצומצמת:</b> <span dir="ltr" style="font-family:monospace;color:var(--cu);font-weight:700">F = ${res.minSOP}</span></div>`+
+    `<div style="margin-top:8px"><b>קבוצות (${res.groups.length}):</b><br>${gHtml}</div>`;
+}
+
+// Init v36 tools on load
+document.addEventListener('DOMContentLoaded',()=>{mtBuild();glRender();kmBuild();});
+if(document.readyState!=='loading'){mtBuild();glRender();kmBuild();}
+</script>
+
 </body>
 </html>
