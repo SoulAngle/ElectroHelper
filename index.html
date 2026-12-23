@@ -128,6 +128,11 @@ details code{display:block;direction:ltr;text-align:left;margin:6px 0;padding:8p
 .kmap-grp-badge.dimmed{opacity:.38}
 .kmap-tbl td.cell.grp-focus{outline:2.5px solid #fff;outline-offset:-2px;z-index:2;filter:brightness(1.18)}
 .kmap-tbl td.cell.grp-dim{opacity:.32}
+
+.kmap-tbl td.cell.grp-focus{box-shadow:inset 0 0 0 3px #facc15,0 0 14px rgba(250,204,21,.75) !important;outline:2px solid #fff !important;outline-offset:-2px !important;opacity:1 !important;filter:brightness(1.2) !important;z-index:2}
+.kmap-tbl td.cell.grp-dim{opacity:.22 !important;filter:grayscale(.6)}
+.kmap-grp-badge.active{outline:2px solid #fff !important;box-shadow:0 0 0 2px #facc15,0 0 12px rgba(250,204,21,.6) !important;opacity:1 !important}
+.kmap-grp-badge.dimmed{opacity:.35 !important}
 </style>
 </head>
 <body>
@@ -1100,7 +1105,9 @@ function toOverbar(expr){
 }
 
 function kmSelectGroup(gi){
-  kmSelectedGroup = (kmSelectedGroup === gi) ? null : gi;
+  const idx = Number(gi);
+  if(Number.isNaN(idx)) return;
+  kmSelectedGroup = (kmSelectedGroup === idx) ? null : idx;
   kmRender();
 }
 function kmRender(){
@@ -1158,35 +1165,19 @@ function kmRender(){
       const cls=v===1?'v1':(v===2?'vx':'v0');
       const disp=v===2?'X':v;
       const cols=cellColors[idx]||[];
-      const hasSel = kmSelectedGroup !== null && activeRes.groups[kmSeconst gHtml=activeRes.groups.length
-    ? (kmSelectedGroup!==null && kmSelectedGroup>=activeRes.groups.length && (kmSelectedGroup=null),
-       activeRes.groups.map((g,gi)=>{
-         const st = kmSelectedGroup===null ? '' : (kmSelectedGroup===gi ? ' active' : ' dimmed');
-         return `<button type="button" class="kmap-grp-badge${st}" onclick="kmSelectGroup(${gi})" style="background:${GRP_COLORS[gi%GRP_COLORS.length]};color:#0f0f12">${g.sizeLbl}: ${toOverbar(g.expr)}</button>`;
-       }).join(' ') + (kmSelectedGroup!==null ? `<button type="button" class="eh-btn" style="padding:2px 8px;font-size:.78em;margin-right:4px" onclick="kmSelectGroup(kmSelectedGroup)">הצג הכל</button>` : ''))
-    : '<span style="opacity:.65;font-size:.9em">אין קבוצות פעילות</span>';up % GRP_COLORS.length] : null;
-      const style=cols.length
-        ? `box-shadow:${hasSel ? (inSel ? `inset 0 0 0 4px ${selColor}, 0 0 10px ${selColor}` : `inset 0 0 0 2px ${cols[0]}`) : cols.map((col,i)=>`inset 0 0 0 ${(i+1)*3}px ${col}`).join(',')}`
-        : '';
-      const focusCls = hasSel ? (inSel ? ' grp-focus' : ' grp-dim') : '';
-      h+=`<td class="cell ${cls}${focusCls}" style="${style}" onclick="kmToggle(${idx})"><span class="kmap-idx">${idx}</span>${disp}</td>`;
+      const hasSel = kmSelectedGroup !== null && activeRes.groups[kmSelet gHtml = '<span style="opacity:.65;font-size:.9em">אין קבוצות פעילות</span>';
+  if(activeRes.groups.length){
+    if(kmSelectedGroup !== null && kmSelectedGroup >= activeRes.groups.length) kmSelectedGroup = null;
+    const btns = activeRes.groups.map((g, gi) => {
+      const st = kmSelectedGroup === null ? '' : (kmSelectedGroup === gi ? ' active' : ' dimmed');
+      const col = GRP_COLORS[gi % GRP_COLORS.length];
+      return `<button type="button" class="kmap-grp-badge${st}" data-grp="${gi}" onclick="kmSelectGroup(${gi})" style="background:${col};color:#0f0f12">${g.sizeLbl}: ${toOverbar(g.expr)}</button>`;
     });
-    h+=`</tr>`;
-  });
-  h+=`</tbody></table>`;
-  document.getElementById('km-grid').innerHTML=h;
-
-  const fullSOP=ones.length?ones.map(i=>mintermToFull(i,n)).join(' + '):'0';
-  const fullPOS=zeros.length?zeros.map(i=>maxtermToFull(i,n)).join(' · '):'1';
-  const xorExpr=detectXorXnor(n, form==='SOP'?sopRes.terms:posRes.terms, form, kmVals);
-  const minExpr=form==='SOP'
-    ?(ones.length?(sopRes.terms.join(' + ')||'0'):'0')
-    :(zeros.length?(posRes.terms.join(' · ')||'1'):'1');
-
-  const gHtml=activeRes.groups.length
-    ? activeRes.groups.map((g,gi)=>`<span class="kmap-grp-badge" style="background:${GRP_COLORS[gi%GRP_COLORS.length]};color:#0f0f12">${g.sizeLbl}: ${g.expr}</span>`).join(' ')
-    : '<span style="opacity:.65;font-size:.9em">אין קבוצות פעילות</span>';
-
+    if(kmSelectedGroup !== null){
+      btns.push(`<button type="button" class="eh-btn" style="padding:2px 8px;font-size:.78em;margin-right:4px" onclick="kmSelectGroup(kmSelectedGroup)">הצג הכל</button>`);
+    }
+    gHtml = btns.join(' ');
+  }
   document.getElementById('km-out').innerHTML=
     `<div style="background:rgba(250,204,21,.10);border:1px solid var(--cu);border-radius:10px;padding:10px 12px;margin-bottom:8px;text-align:center">`+
       `<div style="font-size:.78em;opacity:.8;margin-bottom:4px">פונקציה מצומצמת (${form})</div>`+
