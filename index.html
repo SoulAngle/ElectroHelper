@@ -5,27 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ElectroHelper</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#07110d">
+<meta name="theme-color" content="#0f0f12">
 <link rel="apple-touch-icon" href="icon-v4-192.png">
 <meta name="claude:search" content="אפליקציית לימוד אלקטרוניקה ותקשורת בעברית: 16 פרקי נושאים (כולל מערכות ספרתיות ושערים לוגיים), רכיבים, נוסחאון תקשורת ומחשבונים.">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f2f7f4;--card:#ffffff;--ink:#0d2419;--mute:#4b6b5c;--line:#c9ddd2;
-  --cu:#0e7a52;--accent:#b86420;--glow:#0e7a5222;
+  --bg:#f7f5f0;--card:#ffffff;--ink:#1c1917;--mute:#57534e;--line:#e5dfd3;
+  --cu:#d97706;--accent:#9a3412;--glow:#d9770622;
   color-scheme:light;box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
 }
 @media(prefers-color-scheme:dark){
   :root:not([data-theme=light]){
-    --bg:#07110d;--card:#0f1d17;--ink:#e9f7f0;--mute:#8eb09f;--line:#1f3b2e;
-    --cu:#3ee5a0;--accent:#f0a96b;--glow:#3ee5a033;
+    --bg:#0f0f12;--card:#16161b;--ink:#fef3c7;--mute:#9ca3af;--line:#2a2a32;
+    --cu:#f59e0b;--accent:#fb923c;--glow:#f59e0b33;
     color-scheme:dark
   }
 }
 :root[data-theme=dark]{
-  --bg:#07110d;--card:#0f1d17;--ink:#e9f7f0;--mute:#8eb09f;--line:#1f3b2e;
-  --cu:#3ee5a0;--accent:#f0a96b;--glow:#3ee5a033;
+  --bg:#0f0f12;--card:#16161b;--ink:#fef3c7;--mute:#9ca3af;--line:#2a2a32;
+  --cu:#f59e0b;--accent:#fb923c;--glow:#f59e0b33;
   color-scheme:dark
 }
 *{box-sizing:border-box}
@@ -45,23 +45,23 @@ nav button{padding:8px 4px;font-size:.92rem;text-align:center;white-space:nowrap
 button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 button{transition:transform .12s,background .2s,box-shadow .2s}
 button:active{transform:scale(.94)}
-button[aria-pressed=true]{background:linear-gradient(135deg,#138c5e,#0a593c);color:#fff;border-color:#3ee5a088;font-weight:700;box-shadow:0 4px 14px var(--glow)}
+button[aria-pressed=true]{background:linear-gradient(135deg,#ea580c,#b45309);color:#fff;border-color:#f59e0b88;font-weight:700;box-shadow:0 4px 14px var(--glow)}
 input{width:100%}
 input:focus,select:focus{outline:2px solid var(--cu);outline-offset:1px}
 .inp-row{display:flex;gap:6px;align-items:center}
 .inp-row input{flex:1;min-width:0}
 .inp-row select{width:auto;min-width:4.8em;direction:ltr;padding:8px 6px}
 summary{cursor:pointer;font-weight:700;padding:4px 0}
-summary b{display:inline-block;min-width:2.2em;text-align:center;border-radius:8px;margin-inline-end:8px;color:#fff;background:linear-gradient(135deg,var(--cu),#118257)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) summary b{color:#06130e}}
-:root[data-theme=dark] summary b{color:#06130e}
+summary b{display:inline-block;min-width:2.2em;text-align:center;border-radius:8px;margin-inline-end:8px;color:#fff;background:linear-gradient(135deg,var(--cu),#d97706)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) summary b{color:#0d0d10}}
+:root[data-theme=dark] summary b{color:#0d0d10}
 code{display:block;direction:ltr;text-align:left;background:var(--bg);border-inline-start:3px solid var(--accent);border-radius:8px;padding:6px 10px;margin:6px 0;overflow-x:auto;white-space:nowrap}
 label{display:block;margin:8px 0;color:var(--mute)}
 #bands select{margin-inline-start:10px;min-width:8em}
 output{display:block;font-size:1.3rem;font-weight:700;color:var(--cu);margin-top:10px;direction:ltr;text-align:right}
 output:not(:empty){background:var(--card);border:1px solid var(--cu);border-radius:12px;padding:10px;box-shadow:0 0 12px var(--glow)}
 .en{color:var(--mute);font-size:.85rem;direction:ltr;text-align:right}
-details{background:var(--card);border:1px solid var(--line);border-bottom:2px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;box-shadow:0 2px 8px #07140d14;animation:rise .3s both;transition:border-color .2s,box-shadow .2s}
+details{background:var(--card);border:1px solid var(--line);border-bottom:2px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;box-shadow:0 2px 8px #0f0f1214;animation:rise .3s both;transition:border-color .2s,box-shadow .2s}
 details:nth-child(2){animation-delay:.04s}details:nth-child(3){animation-delay:.08s}details:nth-child(4){animation-delay:.12s}details:nth-child(n+5){animation-delay:.16s}
 details[open]{border-color:var(--cu);box-shadow:0 8px 26px var(--glow)}
 details[open]>summary{color:var(--cu);font-size:1.15rem}
@@ -77,9 +77,9 @@ th{background:var(--bg);color:var(--cu);font-weight:700}
 td.gate-name{font-weight:700;direction:ltr;white-space:nowrap}
 td.gate-eq{direction:ltr;font-family:monospace;white-space:nowrap}
 .table-wrap{overflow-x:auto}
-.hero{position:relative;overflow:hidden;border-radius:18px;padding:22px 16px 14px;margin-bottom:12px;color:#fff;background:radial-gradient(circle at 85% 20%,#f0a96b38 0%,transparent 45%),linear-gradient(135deg,#06130e 0%,#0e6f4a 58%,#168f61 100%);border:1px solid #3ee5a044;text-align:center;box-shadow:0 10px 28px #050e0a99,0 0 24px var(--glow)}
+.hero{position:relative;overflow:hidden;border-radius:18px;padding:22px 16px 14px;margin-bottom:12px;color:#fff;background:radial-gradient(circle at 85% 20%,#fb923c38 0%,transparent 45%),linear-gradient(135deg,#0d0d10 0%,#c2410c 58%,#f59e0b 100%);border:1px solid #f59e0b44;text-align:center;box-shadow:0 10px 28px #0a0a0c99,0 0 24px var(--glow)}
 .hero svg{position:absolute;inset:0;width:100%;height:100%;fill:none}.hero .tr{stroke:#ffffff55;stroke-width:1.5}.hero .dot{fill:var(--accent);animation:blink 2.4s ease-in-out infinite}
-.hero .wave{stroke:#9ff5cf99;stroke-width:2;stroke-dasharray:90 14;animation:flow 3s linear infinite}
+.hero .wave{stroke:#fde68a99;stroke-width:2;stroke-dasharray:90 14;animation:flow 3s linear infinite}
 .hero h1,.hero p{position:relative;margin:0;text-shadow:0 2px 8px #000a}.hero h1{font-size:2rem;letter-spacing:.5px}.hero p{font-size:.9rem;opacity:.95}
 .meta-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 10px;color:var(--mute);font-size:.88rem}
 .meta-row button{padding:4px 10px;font-size:.84rem}
