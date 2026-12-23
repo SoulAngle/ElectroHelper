@@ -229,7 +229,7 @@ const C=[
 ["מערכות ספרתיות","Digital Systems & Logic Gates","טבלת אמת ומוצא של כל השערים הלוגיים הבסיסיים והמורכבים עבור שתי כניסות A ו-B (ושער NOT עבור A).","NOT: Y = A';AND: Y = A·B;OR: Y = A+B;NAND: Y = (A·B)';NOR: Y = (A+B)';XOR: Y = A⊕B;XNOR: Y = (A⊕B)'","שערים אוניברסליים הם NAND ו-NOR — ניתן לממש באמצעותם כל פונקציה לוגית."],
 ["לוגיקה ניתנת לתכנות","PLD / FPGA","PAL, ‏CPLD, ‏FPGA ושפות HDL כמו Verilog ו-VHDL.","always @(posedge clk) q <= d;","עדיף clock יחיד, וסנכרון לכל אות חיצוני."],
 ["ממשקים לוגיים","Logic interfacing","level shifting, הנעת עומסים, opto-isolators, קווים ארוכים ו-termination.","Rled = (V - Vf)/I;R(term) = Z0","לעומס אינדוקטיבי חובה flyback diode."],
-["אנלוגי פוגש דיגיטלי","ADC / DAC / PLL","ממירים (flash, SAR, delta-sigma), דגימה, aliasing, PLL.","LSB = Vref/2^N;fs > 2·fmax;SNR = 6.02N + 1.76 dB","שים anti-aliasing filter לפני ה-ADC."],
+["אנלוגי פוגש דיגיטלי","ADC / DAC / PLL","ממירים (flash, SAR, delta-sigma), דגימה, aliasing, PLL."," = Vref/2^N;fs > 2·fmax;SNR = 6.02N + 1.76 dB","שים anti-aliasing filter לפני ה-ADC."],
 ["מחשבים ותקשורת","Computers & data links","ארכיטקטורה, buses, interrupts, DMA, ‏UART, SPI, I²C, USB, CAN.","UART 8N1: bytes/s = baud/10","I²C דורש pull-up. ‏SPI מהיר יותר ודורש CS לכל התקן."],
 ["מיקרו-בקרים","Microcontrollers","GPIO, timers, PWM, ADC, פסיקות, חיבור חיישנים ופיתוח firmware.","Vavg = D·Vcc;f(PWM) = fclk/(N·256)","קבל 100nF צמוד לכל פין הזנה."]];
 
@@ -334,14 +334,14 @@ const X=[
 ["AND מוציא 1 רק כשכל הכניסות 1.;OR מוציא 1 אם לפחות כניסה אחת 1.;XOR מוציא 1 כשהכניסות שונות זו מזו.;XNOR מוציא 1 כשהכניסות שוות.","עבור A=1, B=0: שער XOR מוציא 1 ושער NAND מוציא 1.","להשמיט גג שלילה (') בכללי דה-מורגן."],
 ["LUT ו-flip-flops הם אבני הבניין של FPGA.;HDL מתאר חומרה מקבילית, לא תוכנה טורית.;simulation לפני צריבה.","מונה: always @(posedge clk) cnt <= cnt + 1;","ליצור latch בטעות בגלל if בלי else בלוגיקה צירופית."],
 ["בדוק VOH/VOL מול VIH/VIL.;open-drain מאפשר תרגום רמות ו-wired-AND.;קו ארוך מתנהג כ-transmission line.","LED מ-5V, ‏Vf = 2V, ‏10mA: ‏R = 300Ω.","לחבר אות 5V לכניסת 3.3V שאינה 5V-tolerant."],
-["SAR: מהירות בינונית. delta-sigma: רזולוציה גבוהה. flash: מהיר מאוד.;דיוק תלוי ב-Vref.;PLL: phase detector, loop filter, VCO.","ADC של 10 bit עם 5V: ‏LSB ≈ 4.9mV.","לבלבל בין רזולוציה לדיוק."],
+["SAR: מהירות בינונית. delta-sigma: רזולוציה גבוהה. flash: מהיר מאוד.;דיוק תלוי ב-Vref.;PLL: phase detector, loop filter, VCO.","ADC של 10 bit עם 5V: ‏ ≈ 4.9mV.","לבלבל בין רזולוציה לדיוק."],
 ["UART אסינכרוני, SPI ו-I²C סינכרוניים.;interrupt חוסך polling; ‏DMA מעביר נתונים בלי ה-CPU.;CAN ו-RS-485 דיפרנציאליים ועמידים לרעש.","115200 baud ב-8N1: כ-11520 bytes לשנייה.","לשכוח GND משותף."],
 ["ISR קצר, ומשתנים משותפים מוגדרים volatile.;watchdog מאתחל תוכנה תקועה.;millis() במקום delay() לריבוי משימות.","Arduino Uno: ‏16MHz, ‏N = 64, ‏fast PWM: כ-977Hz.","להזין מנוע ישירות מפין GPIO."]];
 
 const COMMS=[
 ["אותות מחזוריים ומושגי יסוד","Periodic Signals & Basics","תדר, זמן מחזור, מהירות זוויתית, אורך גל, מתח ממוצע, מתח יעיל (RMS) והמרת זוויות.","f = 1/T;ω = 2πf;λ = c/f;Veff = V/√2;P = Veff²/R = V²/(2R);Vav = (V1·T1 - V2·T2)/T;rad = deg·π/180","c = 3·10⁸ m/sec;f ביחידות Hz ו-T בשניות;עבור אות סינוס V הוא מתח השיא (אמפליטודה)"],
 ["זהויות טריגונומטריות שימושיות","Trig Identities","זהויות למכפלות של סינוס וקוסינוס לשימוש בניתוח ספקטראלי של אותות מאופננים.","sinα·cosβ = (sin(α+β)+sin(α-β))/2;cosα·cosβ = (cos(α+β)+cos(α-β))/2;sinα·sinβ = (cos(α-β)-cos(α+β))/2","שימושי במיוחד בפיתוח פסי צד ב-AM ובערבול (Mixing) במקלטים"],
-["אפנון תנופה (AM)","Amplitude Modulation","אפנון שבו אמפליטודת הגל הנושא משתנה בהתאם לאות המידע. כולל פסי צד (USB/LSB), הספקים, נצילות וגלאי מעטפת.","vAM(t) = Vc·(1 + m·cos(ωm·t))·cos(ωc·t);m = Vm/Vc = (Vmax - Vmin)/(Vmax + Vmin);VUSB = VLSB = m·Vc/2 = Vm/2;BW = 2·fm,max;Pc = Vc²/(2R);PUSB = PLSB = Pc·m²/4;PAM = Pc·(1 + m²/2);η = 1/(1 + 2/m²);1/fc < R·C < 1/(2·fm·ln((1+m)/(1-m)))","לאפנון תקין ללא עיוות נדרוש m ≤ 1;נצילות מקסימלית ב-m=1 היא 33.3%;בריבוי טונים: mT = √(m1² + m2² + ...);לתכנון גלאי מעטפת אופטימלי: τopt = √(τmin·τmax)"],
+["אפנון תנופה (AM)","Amplitude Modulation","אפנון שבו אמפליטודת הגל הנושא משתנה בהתאם לאות המידע. כולל פסי צד (USB/), הספקים, נצילות וגלאי מעטפת.","vAM(t) = Vc·(1 + m·cos(ωm·t))·cos(ωc·t);m = Vm/Vc = (Vmax - Vmin)/(Vmax + Vmin);VUSB = VLSB = m·Vc/2 = Vm/2;BW = 2·fm,max;Pc = Vc²/(2R);PUSB = PLSB = Pc·m²/4;PAM = Pc·(1 + m²/2);η = 1/(1 + 2/m²);1/fc < R·C < 1/(2·fm·ln((1+m)/(1-m)))","לאפנון תקין ללא עיוות נדרוש m ≤ 1;נצילות מקסימלית ב-m=1 היא 33.3%;בריבוי טונים: mT = √(m1² + m2² + ...);לתכנון גלאי מעטפת אופטימלי: τopt = √(τmin·τmax)"],
 ["אפנון תדר (FM)","Frequency Modulation","אפנון שבו תדר הגל הנושא משתנה בהתאם לאות המידע. ההספק קבוע ואינו תלוי במקדם האפנון.","xFM(t) = Vc·cos(ωc·t + β·sin(ωm·t));Δf = kf·Vm;β = Δf/fm = (kf·Vm)/fm;PFM = Pc = Vc²/(2R);BW(Carson) = 2·(β + 1)·fm = 2·(Δf + fm);BW(Bessel) = 2·n·fm;fout = n·fc;Δfout = n·Δfin;SNRFM = 3·β²·SNRAM","kf ביחידות Hz/V;במכפל תדר תדר המידע fm אינו משתנה;תקן FM מסחרי: fm,max=15kHz, Δf=75kHz, β=5, BW=200kHz;Pre/De-emphasis: fc = 1/(2πRC) (אירופה 50µs, ארה״ב 75µs)"],
 ["מקלטים ומעגלי תהודה","Receivers & Resonance","מקלטי סופר-הטרודיין, תדר ביניים (IF), תדר ראי (בבואה), מעגלי תהודה מקביליים ודחיית תדר ראי.","fIF = fLO - fRF;fIM = fLO + fIF = fRF + 2·fIF;fIF1 = fLO1 - fRF;f0 = 1/(2π√(LC));BW = f0/Q;Q = Rp/(ω0·L) = Rp·√(C/L);a = 1/√(1 + Q²·(fIM/fRF - fRF/fIM)²);Cmax/Cmin = (fLO,max/fLO,min)²","תדר IF תקני: AM=455kHz, FM=10.7MHz (בהנחה ש-fLO > fRF);בסופר-הטרודיין כפול: fIF1 גבוה לדחיית ראי, fIF2 נמוך לברירות;יחס דחייה בדציבל: 20·log(a)"],
 ["מתנדים סינוסואידליים","Sinusoidal Oscillators","תנאי ברקהאוזן לקיום תנודות ומתנדי LC: קולפיץ, הרטלי וקלאפ.","|β·A| ≥ 1;∠(β·A) = 0°;Colpitts: f0 = 1/(2π√(L·CT));Colpitts: CT = (C1·C2)/(C1+C2);Hartley: f0 = 1/(2π√(C·(L1+L2)));Clapp: 1/CT = 1/C1 + 1/C2 + 1/C3","קולפיץ: הופך מופע β=−C1/C2 (או ההופכי, לפי מיקום המוצא), שומר מופע β=C1/(C1+C2);הרטלי: הופך מופע β=-L2/L1, שומר מופע β=L2/(L1+L2);קלאפ: משפר יציבות תדר"],
@@ -358,7 +358,7 @@ const DIGITAL=[
 ["מימוש בשערי NAND ו-NOR בלבד","Universal Gate Realization","המרת ביטוי לוגי לשערי NAND בלבד (מתאים לצורת SOP) או לשערי NOR בלבד (מתאים לצורת POS) באמצעות חוקי דה-מורגן ושלילה כפולה.","NAND (מ-SOP): F = A·B' + A'·C = ((A·B')' · (A'·C)')';NOR (מ-POS): F = (A+B)·(C+D') = ((A+B)' + (C+D')')';NOT מ-NAND: (A·A)' = A';NOT מ-NOR: (A+A)' = A'","למימוש בשערי NAND: קח ביטוי SOP מצומצם ובצע שלילה כפולה.;למימוש בשערי NOR: קח ביטוי POS מצומצם ובצע שלילה כפולה (או צמצם את F' ב-SOP ואז בצע שלילה).;כדי לקבל NOT משער NAND או NOR, מקצרים את שתי הכניסות יחד."],
 ["מרבבים (MUX)","Multiplexers","בורר מידע דיגיטלי: 2ⁿ מבואות מידע (D), n קווי ברירה (S) ומוצא יחיד (Y). משמש לניתוב אותות ולמימוש פונקציות לוגיות.","MUX 2→1: Y = S'·D0 + S·D1;MUX 4→1: Y = S1'·S0'·D0 + S1'·S0·D1 + S1·S0'·D2 + S1·S0·D3;מימוש n משתנים ב-2ⁿ→1: '1' במינטרמים, '0' בשאר","למימוש פונקציית n משתנים במרבב 2ⁿ⁻¹→1: מחברים n−1 משתנים לקווי הברירה (S) ומהמשתנה הנותר (X) מכניסים לכל מבוא 0, 1, X או X'.;בהרחבת מרבבים (למשל 16→1 מארבעה 4→1): מחברים את S0,S1 לכל המרבבים בדרגה הראשונה, ואת S2,S3 למרבב הדרגה השנייה."],
 ["מפצלים (DEMUX)","Demultiplexers","מבוא מידע יחיד (D), n קווי ברירה (S) ו-2ⁿ מוצאים (Y). מנתב את המידע D למוצא שנבחר ע״י S.","1→2: Y0 = S'·D, Y1 = S·D;1→4: Y0 = S1'·S0'·D, Y1 = S1'·S0·D, Y2 = S1·S0'·D, Y3 = S1·S0·D","כדי לממש פונקציות לוגיות עם מפצל (כמו 1→8): מחברים את כניסת המידע D='1', ומחברים את המוצאים הנדרשים לשער OR (עבור Σ) או NOR.;בהרחבת מפצל (למשל 1→8): משתמשים במפצל 1→2 בדרגה הראשונה שמפצל את D לשני מפצלים 1→4."],
-["מפענחים (Decoder)","Decoders & Enable","מפעיל מוצא אחד מתוך 2ⁿ לפי צירוף n כניסות הברירה (S). כולל כניסת אפשור Enable (E) להפעלה ולהרחבה.","Active High: Yk = E · minterm(k);Active Low (NAND): Yk = (E · minterm(k))';פונקציית Σ ב-Active High: שער OR;פונקציית Σ ב-Active Low: שער NAND;פונקציית Π ב-Active Low: שער AND","במפענח Active High רק מוצא אחד מוציא '1' והשאר '0'.;במפענח Active Low (מסומן בבועה במוצא) רק מוצא אחד מוציא '0' והשאר '1'.;להרחבת מפענחים (למשל 3→8 משני 2→4): מחברים את MSB (S2) לכניסות ה-Enable (אחת ישירה ואחת דרך NOT)."],
+["מפענחים (Decoder)","Decoders & Enable","מפעיל מוצא אחד מתוך 2ⁿ לפי צירוף n כניסות הברירה (S). כולל כניסת אפשור Enable (E) להפעלה ולהרחבה.","Active High: Yk = E · minterm(k);Active Low (NAND): Yk = (E · minterm(k))';פונקציית Σ ב-Active High: שער OR;פונקציית Σ ב-Active Low: שער NAND;פונקציית Π ב-Active Low: שער AND","במפענח Active High רק מוצא אחד מוציא '1' והשאר '0'.;במפענח Active Low (מסומן בבועה במוצא) רק מוצא אחד מוציא '0' והשאר '1'.;להרחבת מפענחים (למשל 3→8 משני 2→4): מחברים את  (S2) לכניסות ה-Enable (אחת ישירה ואחת דרך NOT)."],
 ["תכנון צירופי, קוד BCD ומשווה","Combinational Design, BCD & Comparator","שלבי פתרון של בעיה מילולית, עבודה עם קוד BCD (ספרות 0–9 ב-4 סיביות) והשוואת מספרים בינאריים.","BCD: 0..9 תקין, 10..15 תנאי Don't Care (φ);שוויון 2 סיביות (A1A0 = B1B0): F = (A1⊙B1)·(A0⊙B0);A > B (2 סיביות): F = A1·B1' + (A1⊙B1)·A0·B0'","שלבי תכנון: 1) זיהוי כניסות ויציאות, 2) בניית טבלת אמת, 3) צמצום במפת קרנו, 4) מימוש בשערים.;בבעיות מילוליות (כמו מערכת אזעקה/מוסך) שים לב היטב להגדרה הלוגית של '0' ו-'1' עבור כל מתג."]];
 
 const digitalChapter=(c,i)=>`<details><summary>${c[0]}</summary><div class="en">${c[1]}</div><p>${c[2]}</p>${c[3].split(';').map(f=>`<code>${f}</code>`).join('')}<ul>${c[4].split(';').map(p=>`<li>${p}</li>`).join('')}</ul></details>`;
@@ -419,7 +419,7 @@ const SUBJ=[
 ['אלקטרוניקה תקבילית','Analog electronics','דיודות, טרנזיסטורים, מגברי שרת, מסננים ומתנדים.',
 ['Ic = β·Ib','Av = −Rf/Rin','Av = 1 + Rf/Rg','fc = 1/(2π·R·C)'],'',[1,2,3,4,6,7]],
 ['אלקטרוניקה ספרתית','Digital electronics','משפחות לוגיות, רמות מתח, ממשקים והמרות ADC/DAC.',
-['NMH = VOH − VIH','NML = VIL − VOL','Fan-out = min(IOH/IIH, IOL/IIL)','P = C·VDD²·f','LSB = Vref/2^N'],'',[9,12,13]],
+['NMH = VOH − VIH','NML = VIL − VOL','Fan-out = min(IOH/IIH, IOL/IIL)','P = C·VDD²·f',' = Vref/2^N'],'',[9,12,13]],
 ['מערכות ספרתיות','Digital systems','אלגברה בוליאנית, מפות קרנו, flip-flops, מונים ומכונות מצבים.',
 ['(A·B)\' = A\' + B\'','(A+B)\' = A\'·B\'','A + A\'·B = A + B','fmax = 1/(tcq + tlogic + tsetup)'],
 'JK: Q+ = J·Q\' + K\'·Q\nD:  Q+ = D\nT:  Q+ = T xor Q',[10,11]],
@@ -486,7 +486,7 @@ const K=[
 ["מחלק זרם",[["Iin",10,"A","m"],["R1",10,"Ω","k"],["R2",20,"Ω","k"]],(i,a,b)=>'I1 = '+fmt(i*b/(a+b),'A')+' | I2 = '+fmt(i*a/(a+b),'A'),true],
 ["תדר קיטעון RC",[["R",10,"Ω","k"],["C",100,"F","n"]],(r,c)=>'fc = '+fmt(1/(2*Math.PI*r*c),'Hz'),true],
 ["טיימר 555 astable",[["R1",1,"Ω","k"],["R2",10,"Ω","k"],["C",10,"F","µ"]],(a,b,c)=>'f = '+fmt(1.44/((a+2*b)*c),'Hz')+' | D = '+(100*(a+b)/(a+2*b)).toFixed(1)+'%',true],
-["רזולוציית ADC",[["Vref",5,"V",""],["N (bits)",10]],(v,n)=>'LSB = '+fmt(v/2**n,'V'),true],
+["רזולוציית ADC",[["Vref",5,"V",""],["N (bits)",10]],(v,n)=>' = '+fmt(v/2**n,'V'),true],
 ["מציאת ND ב-ADC (מ-Vin)",[["Vin",2.5,"V",""],["Vref",5,"V",""],["N (bits)",10]],(vin,vref,n)=>{const maxCode=2**n-1;const nd=Math.min(maxCode,Math.max(0,Math.round((vin/vref)*(2**n))));return `קוד 0..${maxCode} → ND = ${nd} (≈ ${(vin/vref*(2**n)).toFixed(2)})`},true],
 ["המרת יחס לינארי ל-dB",[["יחס (x)",10]],x=>'X = '+(10*Math.log10(x)).toFixed(2)+' dB',true],
 ["המרת dB למספר רגיל",[["X (dB)",10]],db=>`x = 10^(dB/10) = ${Math.pow(10,db/10).toPrecision(4)} (הספק) | 10^(dB/20) = ${Math.pow(10,db/20).toPrecision(4)} (מתח/זרם)`,false],
@@ -744,7 +744,7 @@ const T={
 'מתמטיקה':[['sin ו-cos','x [π]','y',0,4,-1,1,[['sin',x=>S(PI*x)],['cos',x=>Math.cos(PI*x)]],'cos מקדים את sin ב-90°.']],
 'מסננים':[['Bode, סדר ראשון','log(f/fc)','dB',-2,2,-40,0,[['LPF',x=>-10*L(1+100**x)],['HPF',x=>-10*L(1+100**-x)]],'ב-fc ההנחתה 3dB, והשיפוע 20dB לדקדה.']],
 'מתנדים וטיימרים':[['555 astable','t/T','V/Vcc',0,3,0,1.2,[['OUT',x=>sq(x,.67)],['Vc',x=>{const p=x%1;return p<.67?1-2/3*Math.pow(2,-p/.67):2/3*Math.pow(2,-(p-.67)/.33)}]],'הקבל נע בין ⅓Vcc ל-⅔Vcc.']],
-'אנלוגי פוגש דיגיטלי':[['ADC של 3 ביט','Vin/Vref','code',0,1,0,8,[['code',x=>Math.min(7,Math.floor(x*8))]],'כל מדרגה היא LSB אחד.']],
+'אנלוגי פוגש דיגיטלי':[['ADC של 3 ביט','Vin/Vref','code',0,1,0,8,[['code',x=>Math.min(7,Math.floor(x*8))]],'כל מדרגה היא  אחד.']],
 'אותות מחזוריים':[['גל סינוס','t/T','V/Vp',0,2,-1,1,[['v(t)',x=>S(2*PI*x)],['RMS',x=>.707]],'Vrms הוא כ-0.707 מהשיא.']],
 'אפנון תנופה':[['AM, m=0.5','t/Tm','V/Vc',0,2,-1.5,1.5,[['AM',am],['envelope',x=>1+.5*Math.cos(2*PI*x)]],'המעטפת נושאת את המידע. Vmax=1.5 ו-Vmin=0.5.']],
 'אפנון תדר':[['FM, β=5','t/Tm','V/Vc',0,1,-1.2,1.2,[['FM',x=>Math.cos(2*PI*12*x+5*S(2*PI*x))]],'המשרעת קבועה, והצפיפות משתנה עם אות המידע.']],
@@ -880,7 +880,7 @@ function glRender(){
   list.innerHTML=items.map(g=>`<div class="gloss-item"><div class="gloss-term">${g[0]} <span style="opacity:.7;font-weight:400;font-size:.86em">— ${g[1]}</span></div><div style="font-size:.92em;margin-top:2px">${g[2]}</div></div>`).join('');
 }
 
-// --- 3) KARNAUGH MAP SOLVER (2, 3, 4 vars, MSB A ... LSB D, SOP & POS) ---
+// --- 3) KARNAUGH MAP SOLVER (2, 3, 4 vars,  A ...  D, SOP & POS) ---
 let kmVals=new Array(16).fill(0);
 const GRP_COLORS=['rgba(56,189,248,.45)','rgba(244,114,182,.45)','rgba(167,139,250,.45)','rgba(251,146,60,.45)','rgba(74,222,128,.45)','rgba(250,204,21,.50)'];
 const VAR_NAMES=['A','B','C','D'];
@@ -904,7 +904,7 @@ function kmToggle(idx){
   kmRender();
 }
 function sopTermToStr(mask, val, n){
-  // mask bit=1 => eliminated. MSB is bit (n-1) -> A, LSB is bit 0 -> last var.
+  // mask bit=1 => eliminated.  is bit (n-1) -> A,  is bit 0 -> last var.
   let s='';
   for(let b=n-1;b>=0;b--){
     if((mask>>b)&1) continue;
@@ -1010,11 +1010,16 @@ function kmRender(){
   const n=+document.getElementById('km-vars').value;
   const formEl=document.getElementById('km-form');
   const form=formEl?formEl.value:'SOP';
-  // Top (cols) = MSB (A or AB), Left (rows) = LSB (B, BC, or CD)
-  const cBits=n===4?2:1, rBits=n===2?1:2;
+
+  // Match notebook diagram orientation:
+  // n=4: cols = AB (00,01,11,10), rows = CD (00,01,11,10)
+  // n=3: cols = AB (00,01,11,10), rows = C  (0,1)
+  // n=2: cols = A  (0,1),          rows = B  (0,1)
+  const cBits=n===2?1:2;
+  const rBits=n===4?2:1;
   const cGray=kmGray(cBits), rGray=kmGray(rBits);
-  const cLabel=n===2?'A':(n===3?'A':'AB');
-  const rLabel=n===2?'B':(n===3?'BC':'CD');
+  const cLabel=n===2?'A':'AB';
+  const rLabel=n===2?'B':(n===3?'C':'CD');
 
   const sopRes=minimizeTarget(n,1,2);
   const posRes=minimizeTarget(n,0,2);
@@ -1036,13 +1041,21 @@ function kmRender(){
   });
 
   const bin=(x,b)=>x.toString(2).padStart(b,'0');
-  let h=`<table class="kmap-tbl"><thead><tr><th style="font-size:.78em;opacity:.85">${rLabel}\\${cLabel}</th>`;
+  const diagTh=`<th style="padding:0;width:62px;height:44px;background:rgba(250,204,21,.10)">`+
+    `<svg viewBox="0 0 62 44" style="display:block;width:100%;height:100%">`+
+    `<line x1="0" y1="0" x2="62" y2="44" stroke="var(--line)" stroke-width="1.2"/>`+
+    `<text x="41" y="16" text-anchor="middle" fill="var(--cu)" font-size="11" font-weight="700">${cLabel}</text>`+
+    `<text x="16" y="37" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="700">${rLabel}</text>`+
+    `</svg></th>`;
+
+  let h=`<table class="kmap-tbl"><thead><tr>${diagTh}`;
   cGray.forEach(c=>h+=`<th>${bin(c,cBits)}</th>`);
   h+=`</tr></thead><tbody>`;
+
   rGray.forEach(r=>{
     h+=`<tr><th>${bin(r,rBits)}</th>`;
     cGray.forEach(c=>{
-      // cols hold MSB (c << rBits), rows hold LSB (r)
+      // AB is top (MSB), C/CD is left (LSB)
       const idx=(c<<rBits)|r;
       const v=kmVals[idx];
       const cls=v===1?'v1':(v===2?'vx':'v0');
