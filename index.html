@@ -183,15 +183,39 @@ const X=[
 ["UART אסינכרוני, SPI ו-I²C סינכרוניים.;interrupt חוסך polling; ‏DMA מעביר נתונים בלי ה-CPU.;CAN ו-RS-485 דיפרנציאליים ועמידים לרעש.","115200 baud ב-8N1: כ-11520 bytes לשנייה.","לשכוח GND משותף."],
 ["ISR קצר, ומשתנים משותפים מוגדרים volatile.;watchdog מאתחל תוכנה תקועה.;millis() במקום delay() לריבוי משימות.","Arduino Uno: ‏16MHz, ‏N = 64, ‏fast PWM: כ-977Hz.","להזין מנוע ישירות מפין GPIO."]];
 
+// subjects: [name, english, intro, formulas, code example, chapter indexes]
+const SUBJ=[
+['תורת החשמל','Circuit theory','ניתוח מעגלי DC ו-AC.',
+['ΣI = 0 (KCL), ΣV = 0 (KVL)','Vth = Voc, Rth = Voc/Isc','Pmax = Vth²/(4·Rth) when RL = Rth','Z = R + j(XL − XC)','P = V·I·cos(φ)'],
+'Superposition: בכל פעם מקור אחד פעיל.\nמקור מתח כבוי = קצר, מקור זרם כבוי = נתק.',[0,5,8]],
+['אלקטרוניקה תקבילית','Analog electronics','דיודות, טרנזיסטורים, מגברי שרת, מסננים ומתנדים.',
+['Ic = β·Ib','Av = −Rf/Rin','Av = 1 + Rf/Rg','fc = 1/(2π·R·C)'],'',[1,2,3,4,6,7]],
+['אלקטרוניקה ספרתית','Digital electronics','משפחות לוגיות, רמות מתח, ממשקים והמרות ADC/DAC.',
+['NMH = VOH − VIH','NML = VIL − VOL','Fan-out = min(IOH/IIH, IOL/IIL)','P = C·VDD²·f','LSB = Vref/2^N'],'',[9,12,13]],
+['מערכות ספרתיות','Digital systems','אלגברה בוליאנית, מפות קרנו, flip-flops, מונים ומכונות מצבים.',
+['(A·B)\' = A\' + B\'','(A+B)\' = A\'·B\'','A + A\'·B = A + B','fmax = 1/(tcq + tlogic + tsetup)'],
+'JK: Q+ = J·Q\' + K\'·Q\nD:  Q+ = D\nT:  Q+ = T xor Q',[10,11]],
+['מיקרו בקרים','Microcontrollers (8051)','פורטים P0–P3, טיימרים, פסיקות ותקשורת טורית (8051 קלאסי).',
+['Tcycle = 12/fosc','Reload = 65536 − (t·fosc)/12','TH1 = 256 − (fosc·(SMOD+1))/(384·baud)'],
+'/* 50ms, Timer0 mode 1, 12MHz */\nTMOD = 0x01;\nTH0 = 0x3C; TL0 = 0xB0;\nTR0 = 1;\nwhile (!TF0);\nTR0 = 0; TF0 = 0;',[15]],
+['מערכות תקשורת','Communication systems','אפנון, רעש ומקלטים. הפירוט המלא בלשונית "תקשורת".',
+['m = Vm/Vc','BW(AM) = 2·fm','β = Δf/fm','BW(FM) = 2·(β+1)·fm','F = F1 + (F2−1)/G1'],'',[14]],
+['מתמטיקה','Mathematics','מטריצות, מספרים מרוכבים, טריגונומטריה, נגזרות ואינטגרלים.',
+['det = a·d − b·c','x = det(Ax)/det(A) (Cramer)','z = a + jb = r·e^(jθ)','r = √(a² + b²)','sin²x + cos²x = 1','(x^n)\' = n·x^(n−1)','∫x^n dx = x^(n+1)/(n+1) + C  (n ≠ −1)','log(a·b) = log(a) + log(b)'],'',[]],
+['שפה עילית','Programming in C','משתנים, תנאים, לולאות, מערכים, פונקציות ומצביעים.',[],
+'int sum(const int *a, int n) {\n  int s = 0;\n  for (int i = 0; i < n; i++)\n    s += a[i];\n  return s;\n}\n\nint x = 5;\nint *p = &x;   /* p holds address of x */\n*p = 7;        /* x is now 7 */\n\n/* 5 / 2 == 2, 5 % 2 == 1 */\n/* = assigns, == compares */',[]]];
+const esc2=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function chapter(i){const c=C[i];return `<details><summary>${c[0]}</summary><div class="en">${c[1]}</div><p>${c[2]}</p>${i===10?GATES_TABLE:''}${c[3].split(';').filter(Boolean).map(f=>`<code>${f}</code>`).join('')}<ul>${X[i][0].split(';').map(p=>`<li>${p}</li>`).join('')}</ul><p><strong>דוגמה:</strong> <bdi>${X[i][1]}</bdi></p><p><strong>טעות נפוצה:</strong> ${X[i][2]}</p><p><strong>טיפ:</strong> ${c[4]}</p></details>`}
 function draw(){
   const s=$('q').value.trim().toLowerCase();
-  const items=C.map((c,i)=>{
-    const extra = i===10 ? GATES_TABLE : '';
-    return !s||(c.join(' ')+X[i].join(' ')+extra).toLowerCase().includes(s)
-      ? `<details><summary><b>${i+1}</b>${c[0]}</summary><div class="en">${c[1]}</div><p>${c[2]}</p>${extra}${c[3].split(';').filter(Boolean).map(f=>`<code>${f}</code>`).join('')}<ul>${X[i][0].split(';').map(p=>`<li>${p}</li>`).join('')}</ul><p><strong>דוגמה:</strong> <bdi>${X[i][1]}</bdi></p><p><strong>טעות נפוצה:</strong> ${X[i][2]}</p><p><strong>טיפ:</strong> ${c[4]}</p></details>`
-      : '';
+  const has=t=>t.toLowerCase().includes(s);
+  const items=SUBJ.map((u,n)=>{
+    const own=!s||has([u[0],u[1],u[2],u[3].join(' '),u[4]].join(' '));
+    const ids=u[5].filter(i=>own||has(C[i].join(' ')+X[i].join(' ')+(i===10?GATES_TABLE:'')));
+    if(!own&&!ids.length)return '';
+    return `<details><summary><b>${n+1}</b>${u[0]}</summary><div class="en">${u[1]}</div><p>${u[2]}</p>${u[3].map(f=>`<code>${f}</code>`).join('')}${u[4]?`<pre dir="ltr" style="text-align:left;overflow-x:auto">${esc2(u[4])}</pre>`:''}${ids.map(chapter).join('')}</details>`;
   }).filter(Boolean);
-  $('q-count').textContent=`${items.length} / ${C.length} נושאים`;
+  $('q-count').textContent=`${items.length} / ${SUBJ.length} מקצועות`;
   $('list').innerHTML=items.join('')||'<p>לא נמצא נושא. נסה מונח אחר, למשל op-amp.</p>';
 }
 $('q').oninput=()=>{saveState({q:$('q').value});draw()};draw();
