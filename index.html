@@ -1,327 +1,563 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>eLab – עזר לימודים אלקטרוניקה</title>
-<meta name="theme-color" content="#0f172a">
-<link rel="manifest" href="./manifest.json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ElectroHelper</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#07110d">
+<link rel="apple-touch-icon" href="icon-v4-192.png">
+<meta name="claude:search" content="אפליקציית לימוד אלקטרוניקה ותקשורת בעברית: 16 פרקי נושאים (כולל מערכות ספרתיות ושערים לוגיים), רכיבים, נוסחאון תקשורת ומחשבונים.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#0b1120;--card:#131c31;--line:#23304c;--txt:#e2e8f0;--mut:#94a3b8;--acc:#38bdf8;--acc2:#22c55e;--code:#090f1d}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;height:100%;overflow-x:hidden}
-  header{position:sticky;top:0;z-index:20;background:rgba(11,17,32,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 12px 6px}
-  .top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-  h1{font-size:1.05rem;margin:0;color:var(--acc);letter-spacing:.2px}
-  .badge{font-size:.72rem;color:var(--mut);background:var(--card);border:1px solid var(--line);padding:2px 8px;border-radius:999px}
-  .tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:none}
-  .tabs::-webkit-scrollbar{display:none}
-  .tab{flex:1 0 auto;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:.85rem;font-weight:600;cursor:pointer;white-space:nowrap;text-align:center;transition:background .18s,color .18s,border-color .18s}
-  .tab.active{background:var(--acc);color:#06121e;border-color:var(--acc)}
-  main{position:relative;overflow:hidden;min-height:calc(100vh - 106px)}
-  .track{display:flex;width:200%;transition:transform .28s cubic-bezier(.22,.61,.36,1);will-change:transform}
-  .pane{width:50%;padding:12px 12px 84px;min-height:60vh}
-  .search-wrap{display:flex;gap:8px;align-items:center;margin-bottom:10px}
-  #q{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--txt);font-size:.95rem;outline:none}
-  #q:focus{border-color:var(--acc)}
-  #q-count{font-size:.76rem;color:var(--mut);white-space:nowrap}
-  details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
-  details details{background:#0e1627;border-color:#1e2b45;margin:8px}
-  summary{padding:11px 12px;font-weight:700;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
-  summary::-webkit-details-marker{display:none}
-  summary b{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:7px;background:rgba(56,189,248,.16);color:var(--acc);font-size:.82rem}
-  details[open]>summary{border-bottom:1px solid var(--line)}
-  .en{font-size:.75rem;color:var(--mut);padding:4px 12px 0;direction:ltr;text-align:right}
-  details p{margin:8px 12px;font-size:.9rem;line-height:1.45;color:#cbd5e1}
-  details code{display:block;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin:6px 12px;direction:ltr;text-align:left;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86rem;color:#7dd3fc;overflow-x:auto}
-  details pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 12px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.78rem;color:#a5f3fc}
-  details ul{margin:8px 12px 12px;padding-right:18px;font-size:.88rem;line-height:1.45}
-  details li{margin-bottom:4px}
-  .calc-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
-  .calc-card h3{margin:0 0 8px;font-size:.96rem;color:var(--acc)}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-  .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
-  label{display:block;font-size:.75rem;color:var(--mut);margin-bottom:3px}
-  input,select{width:100%;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--txt);font-size:.9rem;outline:none}
-  input:focus,select:focus{border-color:var(--acc)}
-  .btn{width:100%;background:var(--acc);color:#06121e;border:none;border-radius:8px;padding:9px;font-weight:700;font-size:.9rem;cursor:pointer;margin-top:4px}
-  .res{margin-top:8px;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-family:ui-monospace,Consolas,monospace;font-size:.86rem;color:var(--acc2);direction:ltr;text-align:left;min-height:36px}
-  .hint{font-size:.76rem;color:var(--mut);margin-top:4px}
+:root{
+  --bg:#f2f7f4;--card:#ffffff;--ink:#0d2419;--mute:#4b6b5c;--line:#c9ddd2;
+  --cu:#0e7a52;--accent:#b86420;--glow:#0e7a5222;
+  color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#07110d;--card:#0f1d17;--ink:#e9f7f0;--mute:#8eb09f;--line:#1f3b2e;
+    --cu:#3ee5a0;--accent:#f0a96b;--glow:#3ee5a033;
+    color-scheme:dark
+  }
+}
+:root[data-theme=dark]{
+  --bg:#07110d;--card:#0f1d17;--ink:#e9f7f0;--mute:#8eb09f;--line:#1f3b2e;
+  --cu:#3ee5a0;--accent:#f0a96b;--glow:#3ee5a033;
+  color-scheme:dark
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,Arial,sans-serif}
+.stage{position:relative;overflow-x:hidden;touch-action:pan-y}
+section{backface-visibility:hidden}
+section.snap-back{transition:transform .16s cubic-bezier(.2,0,0,1),opacity .14s ease-out}
+@keyframes tabSlideInRight{from{transform:translate3d(28px,0,0);opacity:.45}to{transform:translate3d(0,0,0);opacity:1}}
+@keyframes tabSlideInLeft{from{transform:translate3d(-28px,0,0);opacity:.45}to{transform:translate3d(0,0,0);opacity:1}}
+.anim-right{animation:tabSlideInRight .18s cubic-bezier(.2,0,0,1) both}
+.anim-left{animation:tabSlideInLeft .18s cubic-bezier(.2,0,0,1) both}
+main{max-width:680px;margin:auto;padding:16px}
+h1{margin:4px 0 12px;font-size:1.7rem}
+nav>button{flex:1}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding:8px 0;background:var(--bg)}
+nav button{padding:8px 4px;font-size:.92rem;text-align:center;white-space:nowrap}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+button{transition:transform .12s,background .2s,box-shadow .2s}
+button:active{transform:scale(.94)}
+button[aria-pressed=true]{background:linear-gradient(135deg,#138c5e,#0a593c);color:#fff;border-color:#3ee5a088;font-weight:700;box-shadow:0 4px 14px var(--glow)}
+input{width:100%}
+input:focus,select:focus{outline:2px solid var(--cu);outline-offset:1px}
+.inp-row{display:flex;gap:6px;align-items:center}
+.inp-row input{flex:1;min-width:0}
+.inp-row select{width:auto;min-width:4.8em;direction:ltr;padding:8px 6px}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+summary b{display:inline-block;min-width:2.2em;text-align:center;border-radius:8px;margin-inline-end:8px;color:#fff;background:linear-gradient(135deg,var(--cu),#118257)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) summary b{color:#06130e}}
+:root[data-theme=dark] summary b{color:#06130e}
+code{display:block;direction:ltr;text-align:left;background:var(--bg);border-inline-start:3px solid var(--accent);border-radius:8px;padding:6px 10px;margin:6px 0;overflow-x:auto;white-space:nowrap}
+label{display:block;margin:8px 0;color:var(--mute)}
+#bands select{margin-inline-start:10px;min-width:8em}
+output{display:block;font-size:1.3rem;font-weight:700;color:var(--cu);margin-top:10px;direction:ltr;text-align:right}
+output:not(:empty){background:var(--card);border:1px solid var(--cu);border-radius:12px;padding:10px;box-shadow:0 0 12px var(--glow)}
+.en{color:var(--mute);font-size:.85rem;direction:ltr;text-align:right}
+details{background:var(--card);border:1px solid var(--line);border-bottom:2px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;box-shadow:0 2px 8px #07140d14;animation:rise .3s both;transition:border-color .2s,box-shadow .2s}
+details:nth-child(2){animation-delay:.04s}details:nth-child(3){animation-delay:.08s}details:nth-child(4){animation-delay:.12s}details:nth-child(n+5){animation-delay:.16s}
+details[open]{border-color:var(--cu);box-shadow:0 8px 26px var(--glow)}
+details[open]>summary{color:var(--cu);font-size:1.15rem}
+details[open]>:not(summary){animation:pop .25s both}
+h3{color:var(--cu);border-bottom:1px solid var(--line);margin:20px 0 6px}
+p>strong{color:var(--accent)}
+li{margin:6px 0}
+pre{background:var(--bg);padding:10px;border-radius:6px;font-size:.8rem}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.35}.fr>span+span{border-top:1.5px solid currentColor}.fr>span{padding:0 4px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.86rem}
+th,td{border:1px solid var(--line);padding:6px 5px;text-align:center}
+th{background:var(--bg);color:var(--cu);font-weight:700}
+td.gate-name{font-weight:700;direction:ltr;white-space:nowrap}
+td.gate-eq{direction:ltr;font-family:monospace;white-space:nowrap}
+.table-wrap{overflow-x:auto}
+.hero{position:relative;overflow:hidden;border-radius:18px;padding:22px 16px 14px;margin-bottom:12px;color:#fff;background:radial-gradient(circle at 85% 20%,#f0a96b38 0%,transparent 45%),linear-gradient(135deg,#06130e 0%,#0e6f4a 58%,#168f61 100%);border:1px solid #3ee5a044;text-align:center;box-shadow:0 10px 28px #050e0a99,0 0 24px var(--glow)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;fill:none}.hero .tr{stroke:#ffffff55;stroke-width:1.5}.hero .dot{fill:var(--accent);animation:blink 2.4s ease-in-out infinite}
+.hero .wave{stroke:#9ff5cf99;stroke-width:2;stroke-dasharray:90 14;animation:flow 3s linear infinite}
+.hero h1,.hero p{position:relative;margin:0;text-shadow:0 2px 8px #000a}.hero h1{font-size:2rem;letter-spacing:.5px}.hero p{font-size:.9rem;opacity:.95}
+.meta-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 10px;color:var(--mute);font-size:.88rem}
+.meta-row button{padding:4px 10px;font-size:.84rem}
+@keyframes flow{to{stroke-dashoffset:-208}}@keyframes blink{50%{opacity:.2}}@keyframes pop{from{opacity:0;transform:translateY(-8px)}}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+nav{grid-template-columns:repeat(3,1fr)!important}
 </style>
 </head>
 <body>
-<header>
-  <div class="top-row">
-    <h1>⚡ eLab – אלקטרוניקה ותקשורת</h1>
-    <span class="badge">v25</span>
-  </div>
-  <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="0" onclick="goTab(0)">נוסחאות ונושאים</button>
-    <button class="tab" data-tab="1" onclick="goTab(1)">מחשבונים</button>
-  </nav>
-</header>
-
-<main id="swipe-area">
-  <div class="track" id="track">
-    <!-- TAB 0: FORMULAS & SUBJECTS -->
-    <section class="pane">
-      <div class="search-wrap">
-        <input id="q" type="search" placeholder="חפש נושא או נוסחה (למשל קרנו, MUX, FM, op-amp)..." oninput="draw()">
-        <span id="q-count"></span>
-      </div>
-      <div id="list"></div>
-    </section>
-
-    <!-- TAB 1: CALCULATORS -->
-    <section class="pane">
-      <!-- Ohm's Law -->
-      <div class="calc-card">
-        <h3>חוק אוהם (V = I · R)</h3>
-        <div class="row-3">
-          <div><label>מתח V (V)</label><input id="ohm-v" type="number" step="any" placeholder="לדוגמה 12"></div>
-          <div><label>זרם I (A)</label><input id="ohm-i" type="number" step="any" placeholder="לדוגמה 0.5"></div>
-          <div><label>התנגדות R (Ω)</label><input id="ohm-r" type="number" step="any" placeholder="לדוגמה 24"></div>
-        </div>
-        <button class="btn" onclick="calcOhm()">חשב שדה חסר</button>
-        <div class="res" id="ohm-res">הזן 2 מתוך 3 ערכים</div>
-      </div>
-
-      <!-- Current Divider -->
-      <div class="calc-card">
-        <h3>מחלק זרם (2 נגדים במקביל)</h3>
-        <div class="row-3">
-          <div><label>I_total (A)</label><input id="cd-it" type="number" step="any" placeholder="זרם כולל"></div>
-          <div><label>R1 (Ω)</label><input id="cd-r1" type="number" step="any" placeholder="נגד 1"></div>
-          <div><label>R2 (Ω)</label><input id="cd-r2" type="number" step="any" placeholder="נגד 2"></div>
-        </div>
-        <button class="btn" onclick="calcCD()">חשב I1, I2</button>
-        <div class="res" id="cd-res">תוצאה תופיע כאן</div>
-      </div>
-
-      <!-- Unit Converter (p to M) -->
-      <div class="calc-card">
-        <h3>המרת יחידות (פיקו עד מגה)</h3>
-        <div class="row-3">
-          <div><label>ערך</label><input id="u-val" type="number" step="any" value="1"></div>
-          <div><label>מ-</label>
-            <select id="u-from">
-              <option value="1e-12">p (פיקו 10⁻¹²)</option>
-              <option value="1e-9">n (ננו 10⁻⁹)</option>
-              <option value="1e-6">µ (מיקרו 10⁻⁶)</option>
-              <option value="1e-3">m (מילי 10⁻³)</option>
-              <option value="1" selected>1 (בסיס)</option>
-              <option value="1e3">k (קילו 10³)</option>
-              <option value="1e6">M (מגה 10⁶)</option>
-            </select>
-          </div>
-          <div><label>ל-</label>
-            <select id="u-to">
-              <option value="1e-12">p (פיקו 10⁻¹²)</option>
-              <option value="1e-9">n (ננו 10⁻⁹)</option>
-              <option value="1e-6">µ (מיקרו 10⁻⁶)</option>
-              <option value="1e-3" selected>m (מילי 10⁻³)</option>
-              <option value="1">1 (בסיס)</option>
-              <option value="1e3">k (קילו 10³)</option>
-              <option value="1e6">M (מגה 10⁶)</option>
-            </select>
-          </div>
-        </div>
-        <button class="btn" onclick="calcUnit()">המר</button>
-        <div class="res" id="u-res">תוצאה תופיע כאן</div>
-      </div>
-
-      <!-- ADC -->
-      <div class="calc-card">
-        <h3>ממיר ADC (מציאת ND / Vin)</h3>
-        <div class="row">
-          <div><label>Vref (V)</label><input id="adc-vref" type="number" step="any" value="5"></div>
-          <div><label>רזולוציה n (ביטים)</label><input id="adc-n" type="number" value="8"></div>
-        </div>
-        <div class="row">
-          <div><label>Vin (V) — השאר ריק לחישוב Vin</label><input id="adc-vin" type="number" step="any"></div>
-          <div><label>ND (דצימלי) — השאר ריק לחישוב ND</label><input id="adc-nd" type="number" step="any"></div>
-        </div>
-        <button class="btn" onclick="calcADC()">חשב ADC</button>
-        <div class="res" id="adc-res">step = Vref / 2ⁿ</div>
-      </div>
-
-      <!-- BJT Beta <-> Alpha -->
-      <div class="calc-card">
-        <h3>טרנזיסטור BJT (β ↔ α)</h3>
-        <div class="row">
-          <div><label>β (הגבר זרם)</label><input id="bjt-b" type="number" step="any" placeholder="לדוגמה 100"></div>
-          <div><label>α (יחס קולקטור-אמיטר)</label><input id="bjt-a" type="number" step="any" placeholder="לדוגמה 0.99"></div>
-        </div>
-        <button class="btn" onclick="calcBJT()">חשב β ↔ α</button>
-        <div class="res" id="bjt-res">α = β/(β+1) , β = α/(1-α)</div>
-      </div>
-
-      <!-- dB <-> Linear -->
-      <div class="calc-card">
-        <h3>המרת דציבל (dB ↔ יחס לינארי)</h3>
-        <div class="row">
-          <div><label>ערך</label><input id="db-val" type="number" step="any" value="20"></div>
-          <div><label>סוג</label>
-            <select id="db-mode">
-              <option value="p2db">הספק: לינארי → dB</option>
-              <option value="db2p">הספק: dB → לינארי</option>
-              <option value="v2db">מתח/זרם: לינארי → dB</option>
-              <option value="db2v">מתח/זרם: dB → לינארי</option>
-            </select>
-          </div>
-        </div>
-        <button class="btn" onclick="calcDB()">חשב</button>
-        <div class="res" id="db-res">תוצאה תופיע כאן</div>
-      </div>
-    </section>
-  </div>
+<main>
+<header class="hero"><svg viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g class="tr"><path d="M0 22H70l14 14h40M360 18H292l-16 16h-34M0 104h40l16-16h44M360 100h-60l-12-12h-30"/></g>
+<g class="dot"><circle cx="124" cy="36" r="3"/><circle cx="242" cy="34" r="3"/><circle cx="100" cy="88" r="3"/><circle cx="258" cy="88" r="3"/></g>
+<path class="wave" d="M0 62Q10 50 20 62T40 62Q50 36 60 62T80 62Q90 22 100 62T120 62Q130 36 140 62T160 62Q170 50 180 62T200 62Q210 36 220 62T240 62Q250 22 260 62T280 62Q290 36 300 62T320 62Q330 50 340 62T360 62"/></svg>
+<h1>ElectroHelper</h1><p>אלקטרוניקה ותקשורת בכיס</p></header>
+<nav>
+  <button id="t1" aria-pressed="true">נושאים</button>
+  <button id="t2" aria-pressed="false">מחשבונים</button>
+  <button id="t3" aria-pressed="false">רכיבים</button>
+</nav>
+<div class="stage">
+<section id="topics">
+  <input id="q" type="search" placeholder="חיפוש: MOSFET, filter, ADC, שערים…" aria-label="חיפוש">
+  <div class="meta-row"><span id="q-count"></span><button type="button" data-clear="q">נקה</button></div>
+  <div id="list"></div>
+</section>
+<section id="parts" hidden>
+  <input id="q2" type="search" placeholder="חיפוש רכיב: diode, קבל…" aria-label="חיפוש רכיב">
+  <div class="meta-row"><span id="q2-count"></span><button type="button" data-clear="q2">נקה</button></div>
+  <div id="plist"></div>
+</section>
+<section id="calc" hidden>
+  <select id="sel" aria-label="בחר מחשבון"></select>
+  <div id="fields"></div>
+  <output id="out"></output>
+  <h2>קוד צבעים של נגד</h2>
+  <select id="bn" aria-label="מספר פסים"><option value="4">4 פסים</option><option value="5">5 פסים</option></select>
+  <div id="bands"></div>
+  <div id="res" dir="ltr" style="display:flex;gap:8px;justify-content:center;background:#d9c29a;border-radius:20px;padding:0 24px;height:48px"></div>
+  <output id="rout"></output>
+</section>
+</div>
 </main>
-
 <script>
-const $ = id => document.getElementById(id);
-const esc2 = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const $=id=>document.getElementById(id);
+const STORE='eh_state_v1';
+const loadState=()=>{try{return JSON.parse(localStorage.getItem(STORE))||{}}catch{return{}}};
+const saveState=patch=>{try{localStorage.setItem(STORE,JSON.stringify({...loadState(),...patch}))}catch{}};
 
-const GATES_TABLE = `
-Gate  | Expr      | 00 01 10 11 | Note
-------+-----------+-------------+-------------------
-NOT   | A'        |  1  0       | היפוך
-BUF   | A         |  0  1       | חוצץ
-AND   | A·B       |  0  0  0  1 | מכפלה לוגית
-OR    | A+B       |  0  1  1  1 | חיבור לוגי
-NAND  | (A·B)'    |  1  1  1  0 | שער אוניברסלי
-NOR   | (A+B)'    |  1  0  0  0 | שער אוניברסלי
-XOR   | A⊕B       |  0  1  1  0 | שונה = 1
-XNOR  | (A⊕B)'    |  1  0  0  1 | שווה = 1 (A⊙B)
-`.trim();
+// [title, english, explanation, formulas (;), practical tip]
+const C=[
+["יסודות","Foundations","מתח, זרם, נגדים, קבלים, סלילים, דיודות, Thévenin ואימפדנס.","V = I·R;P = V·I;τ = R·C;Xc = 1/(2πfC)","מקור עם התנגדות פנימית נמוכה מזין עומס בהתנגדות גבוהה פי 10 לפחות."],
+["טרנזיסטור ביפולרי","BJT","מתג, emitter follower, מגבר common-emitter, מקור זרם, current mirror וזוג דיפרנציאלי.","Ic = β·Ib;β = α/(1-α);α = β/(β+1);Vbe ≈ 0.6V;re = 25mV/Ic;G = -Rc/(Re+re)","בתכנון אל תסתמך על ערך מדויק של β."],
+["טרנזיסטור אפקט שדה","FET / MOSFET","JFET ו-MOSFET, מתגים, מתגים אנלוגיים, CMOS והספק.","P = I²·Rds(on);I = C·dV/dt","בדוק את Rds(on) במתח ה-gate שלך. ‏Vgs(th) אינו מתח הפעלה מלא."],
+["מגברי שרת","Op-amps","משוב שלילי, inverting, non-inverting, integrator, comparator.","G = -Rf/Rin;G = 1 + Rf/Rg;f(-3dB) ≈ GBW/Gn","עם משוב שלילי וללא רוויה: אין זרם לכניסות, ושתיהן באותו מתח."],
+["מעגלים מדויקים","Precision circuits","תקציב שגיאות, offset, drift, bias current, instrumentation amp, auto-zero.","Verr = Vos + Ib·R;CMRR = 20·log(Gd/Gcm)","רשום כל מקור שגיאה לפני בחירת רכיב."],
+["מסננים","Filters","מסננים פסיביים ואקטיביים: Butterworth, Bessel, Chebyshev, Sallen-Key.","fc = 1/(2πRC);f0 = 1/(2π√(LC));Q = f0/BW","Butterworth שטוח, Bessel שומר על צורת הפולס, Chebyshev חד יותר."],
+["מתנדים וטיימרים","Oscillators & timers","relaxation, ‏555, Wien bridge, ‏LC, גביש ו-DDS.","f(555) = 1.44/((R1+2R2)·C);f(Wien) = 1/(2πRC)","לתזמון מדויק השתמש בגביש."],
+["תכנון דל רעש","Low-noise design","Johnson noise, ‏shot noise, ‏noise figure, הארקה, סיכוך והפרעות.","en = √(4kTRB);in = √(2qIB)","הגבל את רוחב הפס למה שבאמת צריך."],
+["ייצוב מתח והמרת הספק","Power regulation","linear, ‏LDO, ‏buck, ‏boost, הגנות ופיזור חום.","P = (Vin-Vout)·I;D(buck) = Vout/Vin;Tj = Ta + P·θja","ב-switching הלולאות עם di/dt גבוה צריכות להיות קטנות."],
+["לוגיקה דיגיטלית","Digital logic","שערים, אלגברה בוליאנית, flip-flops, מונים, state machines.","(A·B)' = A' + B';fmax = 1/(tpd + tsu)","אל תשאיר כניסת CMOS צפה."],
+["מערכות ספרתיות","Digital Systems & Logic Gates","טבלת אמת ומוצא של כל השערים הלוגיים הבסיסיים והמורכבים עבור שתי כניסות A ו-B (ושער NOT עבור A).","NOT: Y = A';AND: Y = A·B;OR: Y = A+B;NAND: Y = (A·B)';NOR: Y = (A+B)';XOR: Y = A⊕B;XNOR: Y = (A⊕B)'","שערים אוניברסליים הם NAND ו-NOR — ניתן לממש באמצעותם כל פונקציה לוגית."],
+["לוגיקה ניתנת לתכנות","PLD / FPGA","PAL, ‏CPLD, ‏FPGA ושפות HDL כמו Verilog ו-VHDL.","always @(posedge clk) q <= d;","עדיף clock יחיד, וסנכרון לכל אות חיצוני."],
+["ממשקים לוגיים","Logic interfacing","level shifting, הנעת עומסים, opto-isolators, קווים ארוכים ו-termination.","Rled = (V - Vf)/I;R(term) = Z0","לעומס אינדוקטיבי חובה flyback diode."],
+["אנלוגי פוגש דיגיטלי","ADC / DAC / PLL","ממירים (flash, SAR, delta-sigma), דגימה, aliasing, PLL.","LSB = Vref/2^N;fs > 2·fmax;SNR = 6.02N + 1.76 dB","שים anti-aliasing filter לפני ה-ADC."],
+["מחשבים ותקשורת","Computers & data links","ארכיטקטורה, buses, interrupts, DMA, ‏UART, SPI, I²C, USB, CAN.","UART 8N1: bytes/s = baud/10","I²C דורש pull-up. ‏SPI מהיר יותר ודורש CS לכל התקן."],
+["מיקרו-בקרים","Microcontrollers","GPIO, timers, PWM, ADC, פסיקות, חיבור חיישנים ופיתוח firmware.","Vavg = D·Vcc;f(PWM) = fclk/(N·256)","קבל 100nF צמוד לכל פין הזנה."]];
 
-const COMMS = [
-  ["רעש במקלט (Noise & NF)","Receiver Noise & Noise Figure","רעש תרמי במקלטים, יחס אות לרעש (SNR) וגורם רעש (NF).","N = k · T · B;SNR = S / N;SNR(dB) = 10·log10(S/N);NF = SNR_in / SNR_out;NF(dB) = 10·log10(NF);Te = T0 · (NF - 1)","k = 1.38×10⁻²³ J/K, T0 = 290 K.;בדרגות בטור (נוסחת פריס): NF_total = NF1 + (NF2-1)/G1 + (NF3-1)/(G1·G2)."],
-  ["אפנון AM (Amplitude Modulation)","AM Modulation","אפנון משרעת: גל נושא שממשרעתו משתנה לפי אות המידע.","v_AM(t) = Vc·[1 + m·cos(ωm·t)]·cos(ωc·t);m = Vm / Vc = (Vmax - Vmin) / (Vmax + Vmin);BW_AM = 2 · f_m(max);P_total = P_c · (1 + m²/2)","ללא אפנון יתר נדרש 0 ≤ m ≤ 1.;הספק בפס צד יחיד: P_sb = P_c · m²/4."],
-  ["אפנון FM ומשדרי FM","FM Modulation & Transmitters","אפנון תדר שבו סטיית התדר פרופורציונלית למשרעת אות המידע.","β = Δf / f_m;BW_Carson = 2 · (Δf + f_m) = 2 · f_m · (β + 1)","במשדרי FM ישיר/עקיף משתמשים במכפלי תדר להגדלת Δf.;מעגל Pre-emphasis מדגיש תדרים גבוהים לפני השידור."],
-  ["מקלט סופרהטרודין (יחיד וכפול)","Superheterodyne Receivers","המרת תדר הקליטה (RF) לתדר ביניים קבוע (IF) בעזרת מתנד מקומי (LO) וערבל (Mixer).","f_LO = f_RF + f_IF (High-side);f_image = f_RF + 2 · f_IF","במקלט המרה כפולה קיימות שתי דרגות IF להשגת סלקטיביות גבוהה ודחיית תדר בבואה (Image Frequency)."],
-  ["מגביל (Limiter), AFC, Squelch ומתנדים","Limiter, AFC, Squelch & Oscillators","בלוקים משלימים במקלטי FM ותנאי תנודה למתנדים.","f_0 = 1 / (2π√(L·C));Barkhausen: |A·β| = 1, ∠Aβ = 0°","Limiter: חותך שינויי משרעת (רעש AM) במקלט FM.;AFC: בקרת תדר אוטומטית לשמירה על f_IF קבוע.;Squelch: השתקת הרמקול כשאין אות קליטה חזק מספיק."]
+const GATES_TABLE = `<div class="table-wrap"><table>
+<thead><tr><th>שער</th><th>משוואה</th><th>A=0, B=0</th><th>A=0, B=1</th><th>A=1, B=0</th><th>A=1, B=1</th></tr></thead>
+<tbody>
+<tr><td class="gate-name">NOT</td><td class="gate-eq">A'</td><td colspan="2">1 (A=0)</td><td colspan="2">0 (A=1)</td></tr>
+<tr><td class="gate-name">BUF</td><td class="gate-eq">A</td><td colspan="2">0 (A=0)</td><td colspan="2">1 (A=1)</td></tr>
+<tr><td class="gate-name">AND</td><td class="gate-eq">A·B</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td class="gate-name">OR</td><td class="gate-eq">A+B</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td class="gate-name">NAND</td><td class="gate-eq">(A·B)'</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td class="gate-name">NOR</td><td class="gate-eq">(A+B)'</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td class="gate-name">XOR</td><td class="gate-eq">A⊕B</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td class="gate-name">XNOR</td><td class="gate-eq">(A⊕B)'</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+</tbody></table></div>`;
+
+const X=[
+["KCL: סכום הזרמים בצומת אפס. KVL: סכום המתחים בלולאה אפס.;Thévenin: כל רשת לינארית שקולה למקור מתח ונגד טורי.;קבל מתנגד לשינוי מתח, סליל לשינוי זרם.","RC: ‏10kΩ ו-100µF נותנים τ = 1s. אחרי 5τ הטעינה מעל 99%.","מדידה במכשיר בעל התנגדות נמוכה מעמיסה את המעגל ומשנה את התוצאה."],
+["אזורי עבודה: cutoff, active, saturation.;emitter follower: הגבר מתח כ-1, אימפדנס כניסה גבוה.;קשר בין α ל-β: α = Ic/Ie קרוב ל-1, ו-β = Ic/Ib גדול.","אם α = 0.99 אז β = 0.99/(1-0.99) = 99. אם β = 100 אז α = 100/101 ≈ 0.99.","חיבור LED או מקור מתח לבסיס בלי נגד."],
+["N-channel מתאים ל-low side, ‏P-channel ל-high side.;יש body diode בין source ל-drain.;טעינת ה-gate דורשת זרם, ולכן ב-PWM מהיר משתמשים ב-gate driver.","I = 5A, ‏Rds(on) = 20mΩ: ‏P = 0.5W.","להשאיר gate צף. מוסיפים pull-down, למשל 100kΩ."],
+["מגבלות אמיתיות: GBW, slew rate, offset, output swing.;buffer מבודד מקור חלש מעומס.;comparator צריך hysteresis כדי לא לרצד.","Rf = 100k, ‏Rin = 10k: ‏G = -10. עם GBW = 1MHz רוחב הפס כ-91kHz.","להניח שהמוצא מגיע עד פסי ההזנה."],
+["offset ו-drift בטמפרטורה קובעים את הדיוק ב-DC.;instrumentation amp דוחה אות common-mode.;Kelvin (4-wire) מבטל את התנגדות החוטים.","Vos = 1mV בהגבר 1000 נותן שגיאה של 1V במוצא.","לבחור op-amp מדויק ולהשתמש בנגדים של 5%."],
+["כל pole מוסיף שיפוע של 20dB לדקדה.;Sallen-Key נותן שני poles עם op-amp אחד.;Q גבוה: סלקטיבי יותר, אבל מצלצל.","R = 1.6k, ‏C = 100nF: ‏fc ≈ 1kHz.","לשרשר שלבי RC בלי buffer ולצפות שלא יעמיסו זה את זה."],
+["תנאי Barkhausen: הגבר לולאה 1 ומופע 0°.;555 ב-monostable: ‏t = 1.1RC.;DDS מייצר תדר מדויק מתוך phase accumulator.","monostable עם 100k ו-10µF: ‏t = 1.1s.","לשכוח את קבלי העומס של הגביש."],
+["מקורות רעש בלתי תלויים מתחברים בריבועים (RSS).;השלב הראשון קובע את רוב הרעש.;twisted pair ו-differential מקטינים קליטת הפרעות.","נגד 10kΩ בטמפרטורת החדר: כ-13nV/√Hz.","ליצור ground loop."],
+["linear: שקט ופשוט, אבל מבזבז את הפרש המתח כחום.;switching: יעיל, אבל מייצר ripple ו-EMI.;בדוק dropout ויציבות מול ESR של קבל המוצא.","7805 מ-12V בזרם 0.5A: ‏P = 3.5W, צריך גוף קירור.","להשמיט את קבלי הכניסה והמוצא."],
+["לוגיקה צירופית תלויה בכניסות; סדרתית גם במצב.;Karnaugh map לצמצום ביטויים.;הפרת setup/hold גורמת ל-metastability.","A·B + A·B' = A","מתג מכני בלי debounce."],
+["AND מוציא 1 רק כשכל הכניסות 1.;OR מוציא 1 אם לפחות כניסה אחת 1.;XOR מוציא 1 כשהכניסות שונות זו מזו.;XNOR מוציא 1 כשהכניסות שוות.","עבור A=1, B=0: שער XOR מוציא 1 ושער NAND מוציא 1.","להשמיט גג שלילה (') בכללי דה-מורגן."],
+["LUT ו-flip-flops הם אבני הבניין של FPGA.;HDL מתאר חומרה מקבילית, לא תוכנה טורית.;simulation לפני צריבה.","מונה: always @(posedge clk) cnt <= cnt + 1;","ליצור latch בטעות בגלל if בלי else בלוגיקה צירופית."],
+["בדוק VOH/VOL מול VIH/VIL.;open-drain מאפשר תרגום רמות ו-wired-AND.;קו ארוך מתנהג כ-transmission line.","LED מ-5V, ‏Vf = 2V, ‏10mA: ‏R = 300Ω.","לחבר אות 5V לכניסת 3.3V שאינה 5V-tolerant."],
+["SAR: מהירות בינונית. delta-sigma: רזולוציה גבוהה. flash: מהיר מאוד.;דיוק תלוי ב-Vref.;PLL: phase detector, loop filter, VCO.","ADC של 10 bit עם 5V: ‏LSB ≈ 4.9mV.","לבלבל בין רזולוציה לדיוק."],
+["UART אסינכרוני, SPI ו-I²C סינכרוניים.;interrupt חוסך polling; ‏DMA מעביר נתונים בלי ה-CPU.;CAN ו-RS-485 דיפרנציאליים ועמידים לרעש.","115200 baud ב-8N1: כ-11520 bytes לשנייה.","לשכוח GND משותף."],
+["ISR קצר, ומשתנים משותפים מוגדרים volatile.;watchdog מאתחל תוכנה תקועה.;millis() במקום delay() לריבוי משימות.","Arduino Uno: ‏16MHz, ‏N = 64, ‏fast PWM: כ-977Hz.","להזין מנוע ישירות מפין GPIO."]];
+
+const COMMS=[
+["אותות מחזוריים ומושגי יסוד","Periodic Signals & Basics","תדר, זמן מחזור, מהירות זוויתית, אורך גל, מתח ממוצע, מתח יעיל (RMS) והמרת זוויות.","f = 1/T;ω = 2πf;λ = c/f;Veff = V/√2;P = Veff²/R = V²/(2R);Vav = (V1·T1 - V2·T2)/T;rad = deg·π/180","c = 3·10⁸ m/sec;f ביחידות Hz ו-T בשניות;עבור אות סינוס V הוא מתח השיא (אמפליטודה)"],
+["זהויות טריגונומטריות שימושיות","Trig Identities","זהויות למכפלות של סינוס וקוסינוס לשימוש בניתוח ספקטראלי של אותות מאופננים.","sinα·cosβ = (sin(α+β)+sin(α-β))/2;cosα·cosβ = (cos(α+β)+cos(α-β))/2;sinα·sinβ = (cos(α-β)-cos(α+β))/2","שימושי במיוחד בפיתוח פסי צד ב-AM ובערבול (Mixing) במקלטים"],
+["אפנון תנופה (AM)","Amplitude Modulation","אפנון שבו אמפליטודת הגל הנושא משתנה בהתאם לאות המידע. כולל פסי צד (USB/LSB), הספקים, נצילות וגלאי מעטפת.","vAM(t) = Vc·(1 + m·cos(ωm·t))·cos(ωc·t);m = Vm/Vc = (Vmax - Vmin)/(Vmax + Vmin);VUSB = VLSB = m·Vc/2 = Vm/2;BW = 2·fm,max;Pc = Vc²/(2R);PUSB = PLSB = Pc·m²/4;PAM = Pc·(1 + m²/2);η = 1/(1 + 2/m²);1/fc < R·C < 1/(2·fm·ln((1+m)/(1-m)))","לאפנון תקין ללא עיוות נדרוש m ≤ 1;נצילות מקסימלית ב-m=1 היא 33.3%;בריבוי טונים: mT = √(m1² + m2² + ...);לתכנון גלאי מעטפת אופטימלי: τopt = √(τmin·τmax)"],
+["אפנון תדר (FM)","Frequency Modulation","אפנון שבו תדר הגל הנושא משתנה בהתאם לאות המידע. ההספק קבוע ואינו תלוי במקדם האפנון.","xFM(t) = Vc·cos(ωc·t + β·sin(ωm·t));Δf = kf·Vm;β = Δf/fm = (kf·Vm)/fm;PFM = Pc = Vc²/(2R);BW(Carson) = 2·(β + 1)·fm = 2·(Δf + fm);BW(Bessel) = 2·n·fm;fout = n·fc;Δfout = n·Δfin;SNRFM = 3·β²·SNRAM","kf ביחידות Hz/V;במכפל תדר תדר המידע fm אינו משתנה;תקן FM מסחרי: fm,max=15kHz, Δf=75kHz, β=5, BW=200kHz;Pre/De-emphasis: fc = 1/(2πRC) (אירופה 50µs, ארה״ב 75µs)"],
+["מקלטים ומעגלי תהודה","Receivers & Resonance","מקלטי סופר-הטרודיין, תדר ביניים (IF), תדר ראי (בבואה), מעגלי תהודה מקביליים ודחיית תדר ראי.","fIF = fLO - fRF;fIM = fLO + fIF = fRF + 2·fIF;fIF1 = fLO1 - fRF;f0 = 1/(2π√(LC));BW = f0/Q;Q = Rp/(ω0·L) = Rp·√(C/L);a = 1/√(1 + Q²·(fIM/fRF - fRF/fIM)²);Cmax/Cmin = (fLO,max/fLO,min)²","תדר IF תקני: AM=455kHz, FM=10.7MHz (בהנחה ש-fLO > fRF);בסופר-הטרודיין כפול: fIF1 גבוה לדחיית ראי, fIF2 נמוך לברירות;יחס דחייה בדציבל: 20·log(a)"],
+["מתנדים סינוסואידליים","Sinusoidal Oscillators","תנאי ברקהאוזן לקיום תנודות ומתנדי LC: קולפיץ, הרטלי וקלאפ.","|β·A| ≥ 1;∠(β·A) = 0°;Colpitts: f0 = 1/(2π√(L·CT));Colpitts: CT = (C1·C2)/(C1+C2);Hartley: f0 = 1/(2π√(C·(L1+L2)));Clapp: 1/CT = 1/C1 + 1/C2 + 1/C3","קולפיץ: הופך מופע β=−C1/C2 (או ההופכי, לפי מיקום המוצא), שומר מופע β=C1/(C1+C2);הרטלי: הופך מופע β=-L2/L1, שומר מופע β=L2/(L1+L2);קלאפ: משפר יציבות תדר"],
+["רעש, דציבלים ומנחתים","Noise, dB & Attenuators","המרה לדציבלים, רעש תרמי (Johnson), יחס אות לרעש (SNR), גורם וספרת רעש, נוסחת פריס ומנחתים.","X(dB) = 10·log(x);X(dBm) = X(dBW) + 30;Vn = √(4·k·T·BW·R);Ni = k·T·BW;SNR(dB) = 10·log(Ps/Pn);F = SNRin/SNRout;NF(dB) = 10·log(F);Pno = Pni·G·F;FT = F1 + (F2-1)/G1 + (F3-1)/(G1·G2);GL = 1/L;FL = L","k = 1.38·10⁻²³ J/K, T[K] = T[°C] + 273;חשוב: בנוסחת פריס חובה להציב יחסים לינאריים (לא ב-dB!);למנחת/כבל L ≥ 1 הוא ניחות לינארי"],
+["תקשורת ספרתית ואנטנות","Digital Comms & Antennas","משפט נייקוויסט לקצב סימנים וסיביות, ונוסחאות בסיס לאנטנות.","D ≤ 2·BW;R = D·log2(M);M = 2^n;P* = P/(4πR²);η = Rr/(Rr + Rd);D = P/Pt;Ap = η·D","D ביחידות baud, R ביחידות bps;P* היא צפיפות הספק ביחידות W/m²;Ap הוא הגבר ההספק של האנטנה"],
+["DSB ו-SSB","Double / Single Sideband","שידור בלי גל נושא. DSB משדר את שני פסי הצד, ו-SSB מעביר אחד מהם דרך BPF. שניהם דורשים גילוי סינכרוני.","vDSB = (Vm·Vc/2)·(cos(2π(fc+fm)t) + cos(2π(fc−fm)t));BW(DSB) = 2·fm;PDSB = VLSB²/(2R) + VUSB²/(2R);BW(SSB) = fm;η = 100%","נצילות 100%, כי כל ההספק בפסי הצד;SSB חוסך חצי מרוחב הפס"],
+["רעש פנימי, סידור אופטימלי ומקלטים","Internal noise & receivers","רעש שהמגבר מוסיף, מידת הרעש לסידור מגברים, ותדרים במקלט בהמרה כפולה.","NI = k·T·BW·G·(F−1);No = k·T·BW·G·F;M = (F−1)/(1−1/G);Q = ω0·L/rs;Rp = (1+Q²)·rs;fLO1 = fRF + fIF1;fLO2 = fIF1 ± fIF2","מסדרים מגברים מ-M נמוך לגבוה, ומנחת בסוף;אין להשתמש ב-M כשהמנחת בין המגברים;רגישות נקבעת בעיקר במגבר ה-RF, ברירות בדרגת IF, נאמנות בעיקר ב-PA"],
+["שרטוטי מלבנים","Block diagrams","משדר FM, מקלט ישיר ומקלט סופר-הטרודיין.","f = n·fc1;β = n·β1;Δf = n·Δf1","fm אינו משתנה במכפל התדר","FM TX:\nm(t)>[LPF]>[VCO]>[x n]>[PA]>ANT\n\nDirect RX:\nANT>[RF 1]>[RF n]>[DET]>[AF]>SPK\n\nSuperhet:\nANT>[RF]>(MIX)>[IF]>[DET]>[PA]>SPK\n            ^\n          [LO]"],
 ];
+const commsChapter=(c,i)=>`<details><summary><b>${i+1}</b>${c[0]}</summary><div class="en">${c[1]}</div><p>${c[2]}</p>${c[3].split(';').map(f=>`<code>${f}</code>`).join('')}<ul>${c[4].split(';').map(p=>`<li>${p}</li>`).join('')}</ul>${c[5]?`<pre dir="ltr">${c[5].replace(/>/g,'&gt;')}</pre>`:''}</details>`;
 
-const DIGITAL = [
-  ["שערים לוגיים וטבלת אמת","Logic Gates & Truth Table","טבלת האמת של כל השערים הלוגיים הבסיסיים והשערים האוניברסליים.","NOT: A';AND: A·B;OR: A+B;NAND: (A·B)';NOR: (A+B)';XOR: A⊕B;XNOR: A⊙B","NAND ו-NOR הם שערים אוניברסליים – ניתן לממש באמצעותם כל פונקציה לוגית.;XOR מחזיר '1' כשמספר האחדות אי-זוגי.", GATES_TABLE],
-  ["מפות קרנו, SOP, POS ותנאי Don't Care","Karnaugh Maps & Canonical Forms","צמצום פונקציות בוליאניות מטבלת אמת או מביטוי קנוני: סכום מכפלות (SOP) לפי האחדות ('1') ומכפלת סכומים (POS) לפי האפסים ('0').","SOP: F(A,B,C) = Σ(0,1,6,7);POS: F(A,B,C) = Π(2,3,4,5);Don't Care: Σφ(...) / Πφ(...)","אוספים רק קבוצות בגודל חזקה של 2 (1, 2, 4, 8, 16) הגדולות ביותר האפשריות.;תנאי 'לא אכפת' (φ) משמשים להגדלת קבוצות של 1 (ב-SOP) או 0 (ב-POS) רק אם הם עוזרים לצמצם.;זוגות ומשלשים שכנים עוטפים את שולי המפה (שורה עליונה עם תחתונה, עמודה שמאלית עם ימנית)."],
-  ["מימוש בשערי NAND ו-NOR בלבד","Universal Gate Realization","המרת ביטוי לוגי לשערי NAND בלבד (מתאים לצורת SOP) או לשערי NOR בלבד (מתאים לצורת POS) באמצעות חוקי דה-מורגן ושלילה כפולה.","NAND (מ-SOP): F = A·B' + A'·C = ((A·B')' · (A'·C)')';NOR (מ-POS): F = (A+B)·(C+D') = ((A+B)' + (C+D')')';NOT מ-NAND: (A·A)' = A';NOT מ-NOR: (A+A)' = A'","למימוש בשערי NAND: קח ביטוי SOP מצומצם ובצע שלילה כפולה.;למימוש בשערי NOR: קח ביטוי POS מצומצם ובצע שלילה כפולה (או צמצם את F' ב-SOP ואז בצע שלילה).;כדי לקבל NOT משער NAND או NOR, מקצרים את שתי הכניסות יחד."],
-  ["מרבבים (MUX)","Multiplexers","בורר מידע דיגיטלי: 2ⁿ מבואות מידע (D), n קווי ברירה (S) ומוצא יחיד (Y). משמש לניתוב אותות ולמימוש פונקציות לוגיות.","MUX 2→1: Y = S'·D0 + S·D1;MUX 4→1: Y = S1'·S0'·D0 + S1'·S0·D1 + S1·S0'·D2 + S1·S0·D3;מימוש n משתנים ב-2ⁿ→1: '1' במינטרמים, '0' בשאר","למימוש פונקציית n משתנים במרבב 2ⁿ⁻¹→1: מחברים n−1 משתנים לקווי הברירה (S) ומהמשתנה הנותר (X) מכניסים לכל מבוא 0, 1, X או X'.;בהרחבת מרבבים (למשל 16→1 מארבעה 4→1): מחברים את S0,S1 לכל המרבבים בדרגה הראשונה, ואת S2,S3 למרבב הדרגה השנייה."],
-  ["מפצלים (DEMUX)","Demultiplexers","מבוא מידע יחיד (D), n קווי ברירה (S) ו-2ⁿ מוצאים (Y). מנתב את המידע D למוצא שנבחר ע״י S.","1→2: Y0 = S'·D, Y1 = S·D;1→4: Y0 = S1'·S0'·D, Y1 = S1'·S0·D, Y2 = S1·S0'·D, Y3 = S1·S0·D","כדי לממש פונקציות לוגיות עם מפצל (כמו 1→8): מחברים את כניסת המידע D='1', ומחברים את המוצאים הנדרשים לשער OR (עבור Σ) או NOR.;בהרחבת מפצל (למשל 1→8): משתמשים במפצל 1→2 בדרגה הראשונה שמפצל את D לשני מפצלים 1→4."],
-  ["מפענחים (Decoder)","Decoders & Enable","מפעיל מוצא אחד מתוך 2ⁿ לפי צירוף n כניסות הברירה (S). כולל כניסת אפשור Enable (E) להפעלה ולהרחבה.","Active High: Yk = E · minterm(k);Active Low (NAND): Yk = (E · minterm(k))';פונקציית Σ ב-Active High: שער OR;פונקציית Σ ב-Active Low: שער NAND;פונקציית Π ב-Active Low: שער AND","במפענח Active High רק מוצא אחד מוציא '1' והשאר '0'.;במפענח Active Low (מסומן בבועה במוצא) רק מוצא אחד מוציא '0' והשאר '1'.;להרחבת מפענחים (למשל 3→8 משני 2→4): מחברים את MSB (S2) לכניסות ה-Enable (אחת ישירה ואחת דרך NOT)."],
-  ["תכנון צירופי, קוד BCD ומשווה","Combinational Design, BCD & Comparator","שלבי פתרון של בעיה מילולית, עבודה עם קוד BCD (ספרות 0–9 ב-4 סיביות) והשוואת מספרים בינאריים.","BCD: 0..9 תקין, 10..15 תנאי Don't Care (φ);שוויון 2 סיביות (A1A0 = B1B0): F = (A1⊙B1)·(A0⊙B0);A > B (2 סיביות): F = A1·B1' + (A1⊙B1)·A0·B0'","שלבי תכנון: 1) זיהוי כניסות ויציאות, 2) בניית טבלת אמת, 3) צמצום במפת קרנו, 4) מימוש בשערים.;בבעיות מילוליות (כמו מערכת אזעקה/מוסך) שים לב היטב להגדרה הלוגית של '0' ו-'1' עבור כל מתג."]
-];
+const DIGITAL=[
+["מפות קרנו, SOP, POS ותנאי Don't Care","Karnaugh Maps & Canonical Forms","צמצום פונקציות בוליאניות מטבלת אמת או מביטוי קנוני: סכום מכפלות (SOP) על פי האחדות ('1') ומכפלת סכומים (POS) על פי האפסים ('0').","SOP: F(A,B,C) = Σ(0,1,6,7);POS: F(A,B,C) = Π(2,3,4,5);Don't Care: Σφ(...) / Πφ(...)","אוספים רק קבוצות בגודל חזקה של 2 (1, 2, 4, 8, 16) הגדולות ביותר האפשריות.;תנאי 'לא אכפת' (φ) משמשים להגדלת קבוצות של 1 (ב-SOP) או 0 (ב-POS) רק אם הם עוזרים לצמצם.;זוגות ומשלשים שכנים עוטפים את שולי המפה (שורה עליונה עם תחתונה, עמודה שמאלית עם ימנית)."],
+["מימוש בשערי NAND ו-NOR בלבד","Universal Gate Realization","המרת ביטוי לוגי לשערי NAND בלבד (מתאים לצורת SOP) או לשערי NOR בלבד (מתאים לצורת POS) באמצעות חוקי דה-מורגן ושלילה כפולה.","NAND (מ-SOP): F = A·B' + A'·C = ((A·B')' · (A'·C)')';NOR (מ-POS): F = (A+B)·(C+D') = ((A+B)' + (C+D')')';NOT מ-NAND: (A·A)' = A';NOT מ-NOR: (A+A)' = A'","למימוש בשערי NAND: קח ביטוי SOP מצומצם ובצע שלילה כפולה.;למימוש בשערי NOR: קח ביטוי POS מצומצם ובצע שלילה כפולה (או צמצם את F' ב-SOP ואז בצע שלילה).;כדי לקבל NOT משער NAND או NOR, מקצרים את שתי הכניסות יחד."],
+["מרבבים (MUX)","Multiplexers","בורר מידע דיגיטלי: 2ⁿ מבואות מידע (D), n קווי ברירה (S) ומוצא יחיד (Y). משמש לניתוב אותות ולמימוש פונקציות לוגיות.","MUX 2→1: Y = S'·D0 + S·D1;MUX 4→1: Y = S1'·S0'·D0 + S1'·S0·D1 + S1·S0'·D2 + S1·S0·D3;מימוש n משתנים ב-2ⁿ→1: '1' במינטרמים, '0' בשאר","למימוש פונקציית n משתנים במרבב 2ⁿ⁻¹→1: מחברים n−1 משתנים לקווי הברירה (S) ומהמשתנה הנותר (X) מכניסים לכל מבוא 0, 1, X או X'.;בהרחבת מרבבים (למשל 16→1 מארבעה 4→1): מחברים את S0,S1 לכל המרבבים בדרגה הראשונה, ואת S2,S3 למרבב הדרגה השנייה."],
+["מפצלים (DEMUX)","Demultiplexers","מבוא מידע יחיד (D), n קווי ברירה (S) ו-2ⁿ מוצאים (Y). מנתב את המידע D למוצא שנבחר ע״י S.","1→2: Y0 = S'·D, Y1 = S·D;1→4: Y0 = S1'·S0'·D, Y1 = S1'·S0·D, Y2 = S1·S0'·D, Y3 = S1·S0·D","כדי לממש פונקציות לוגיות עם מפצל (כמו 1→8): מחברים את כניסת המידע D='1', ומחברים את המוצאים הנדרשים לשער OR (עבור Σ) או NOR.;בהרחבת מפצל (למשל 1→8): משתמשים במפצל 1→2 בדרגה הראשונה שמפצל את D לשני מפצלים 1→4."],
+["מפענחים (Decoder)","Decoders & Enable","מפעיל מוצא אחד מתוך 2ⁿ לפי צירוף n כניסות הברירה (S). כולל כניסת אפשור Enable (E) להפעלה ולהרחבה.","Active High: Yk = E · minterm(k);Active Low (NAND): Yk = (E · minterm(k))';פונקציית Σ ב-Active High: שער OR;פונקציית Σ ב-Active Low: שער NAND;פונקציית Π ב-Active Low: שער AND","במפענח Active High רק מוצא אחד מוציא '1' והשאר '0'.;במפענח Active Low (מסומן בבועה במוצא) רק מוצא אחד מוציא '0' והשאר '1'.;להרחבת מפענחים (למשל 3→8 משני 2→4): מחברים את MSB (S2) לכניסות ה-Enable (אחת ישירה ואחת דרך NOT)."],
+["תכנון צירופי, קוד BCD ומשווה","Combinational Design, BCD & Comparator","שלבי פתרון של בעיה מילולית, עבודה עם קוד BCD (ספרות 0–9 ב-4 סיביות) והשוואת מספרים בינאריים.","BCD: 0..9 תקין, 10..15 תנאי Don't Care (φ);שוויון 2 סיביות (A1A0 = B1B0): F = (A1⊙B1)·(A0⊙B0);A > B (2 סיביות): F = A1·B1' + (A1⊙B1)·A0·B0'","שלבי תכנון: 1) זיהוי כניסות ויציאות, 2) בניית טבלת אמת, 3) צמצום במפת קרנו, 4) מימוש בשערים.;בבעיות מילוליות (כמו מערכת אזעקה/מוסך) שים לב היטב להגדרה הלוגית של '0' ו-'1' עבור כל מתג."]];
 
-const SUBJ = [
-  ["מערכות תקשורת", "Communication Systems", "", [], "", []],
-  ["מערכות ספרתיות", "Digital Systems", "", [], "", []],
-  ["אלקטרוניקה אנלוגית ומגברי שרת", "Analog Electronics & Op-Amps", "תכונות מגבר שרת אידיאלי (Ri=∞, Ro=0, Av=∞) ומשוואות הגבר בסיסיות.", ["מגבר הופך: Av = -Rf / R1", "מגבר לא-הופך: Av = 1 + Rf / R1", "חוצץ: Av = 1"], "", []],
-  ["תורת החשמל ומעגלים", "Electrical Circuits", "חוק אוהם, קירכהוף, מתחי צמתים, זרמי חוגים, מילמן ותבנין.", ["I = V / R", "V_th = V_oc , R_th = V_oc / I_sc", "מילמן: V = Σ(Ei/Ri) / Σ(1/Ri)"], "", []]
-];
+const digitalChapter=(c,i)=>`<details><summary><b>${i+1}</b>${c[0]}</summary><div class="en">${c[1]}</div><p>${c[2]}</p>${c[3].split(';').map(f=>`<code>${f}</code>`).join('')}<ul>${c[4].split(';').map(p=>`<li>${p}</li>`).join('')}</ul></details>`;
 
-const topicChapter = (c, i) => {
-  const pre = c[5] ? `<pre dir="ltr" style="text-align:left;overflow-x:auto">${esc2(c[5])}</pre>` : '';
-  return `<details><summary><b>${i+1}</b>${c[0]}</summary><div class="en">${c[1]}</div><p>${c[2]}</p>${c[3].split(';').map(f=>`<code>${f}</code>`).join('')}${pre}<ul>${c[4].split(';').map(p=>`<li>${p}</li>`).join('')}</ul></details>`;
-};
-
-function draw() {
-  const s = $('q').value.trim().toLowerCase();
-  const has = t => t.toLowerCase().includes(s);
-  const items = SUBJ.map((u, n) => {
-    if (u[0] === 'מערכות תקשורת') {
-      const own = !s || has(u[0] + ' ' + u[1]);
-      const inner = COMMS.map((c, i) => own || has(c.join(' ')) ? topicChapter(c, i) : '').join('');
-      return inner ? `<details><summary><b>${n+1}</b>${u[0]}</summary><div class="en">${u[1]}</div>${inner}</details>` : '';
+// subjects: [name, english, intro, formulas, code example, chapter indexes]
+const SUBJ=[
+['תורת החשמל','Circuit theory','ניתוח מעגלי DC ו-AC.',
+['ΣI = 0 (KCL), ΣV = 0 (KVL)','Vth = Voc, Rth = Voc/Isc','Pmax = Vth²/(4·Rth) when RL = Rth','Z = R + j(XL − XC)','P = V·I·cos(φ)'],
+'Superposition: בכל פעם מקור אחד פעיל.\nמקור מתח כבוי = קצר, מקור זרם כבוי = נתק.',[0,5,8]],
+['אלקטרוניקה תקבילית','Analog electronics','דיודות, טרנזיסטורים, מגברי שרת, מסננים ומתנדים.',
+['Ic = β·Ib','Av = −Rf/Rin','Av = 1 + Rf/Rg','fc = 1/(2π·R·C)'],'',[1,2,3,4,6,7]],
+['אלקטרוניקה ספרתית','Digital electronics','משפחות לוגיות, רמות מתח, ממשקים והמרות ADC/DAC.',
+['NMH = VOH − VIH','NML = VIL − VOL','Fan-out = min(IOH/IIH, IOL/IIL)','P = C·VDD²·f','LSB = Vref/2^N'],'',[9,12,13]],
+['מערכות ספרתיות','Digital systems','אלגברה בוליאנית, מפות קרנו, flip-flops, מונים ומכונות מצבים.',
+['(A·B)\' = A\' + B\'','(A+B)\' = A\'·B\'','A + A\'·B = A + B','fmax = 1/(tcq + tlogic + tsetup)'],
+'JK: Q+ = J·Q\' + K\'·Q\nD:  Q+ = D\nT:  Q+ = T xor Q',[10,11]],
+['מיקרו בקרים','Microcontrollers (8051)','פורטים P0–P3, טיימרים, פסיקות ותקשורת טורית (8051 קלאסי).',
+['Tcycle = 12/fosc','Reload = 65536 − (t·fosc)/12','TH1 = 256 − (fosc·(SMOD+1))/(384·baud)'],
+'/* 50ms, Timer0 mode 1, 12MHz */\nTMOD = 0x01;\nTH0 = 0x3C; TL0 = 0xB0;\nTR0 = 1;\nwhile (!TF0);\nTR0 = 0; TF0 = 0;',[15]],
+['מערכות תקשורת','Communication systems','',[],'',[]],
+['מתמטיקה','Mathematics','מטריצות, מספרים מרוכבים, טריגונומטריה, נגזרות ואינטגרלים.',
+['det = a·d − b·c','x = det(Ax)/det(A) (Cramer)','z = a + jb = r·e^(jθ)','r = √(a² + b²)','sin²x + cos²x = 1','(x^n)\' = n·x^(n−1)','∫x^n dx = x^(n+1)/(n+1) + C  (n ≠ −1)','log(a·b) = log(a) + log(b)'],'',[]],
+['שפה עילית','Programming in C','משתנים, תנאים, לולאות, מערכים, פונקציות ומצביעים.',[],
+'int sum(const int *a, int n) {\n  int s = 0;\n  for (int i = 0; i < n; i++)\n    s += a[i];\n  return s;\n}\n\nint x = 5;\nint *p = &x;   /* p holds address of x */\n*p = 7;        /* x is now 7 */\n\n/* 5 / 2 == 2, 5 % 2 == 1 */\n/* = assigns, == compares */',[]]];
+const esc2=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function chapter(i){const c=C[i];return `<details><summary>${c[0]}</summary><div class="en">${c[1]}</div><p>${c[2]}</p>${i===10?GATES_TABLE:''}${c[3].split(';').filter(Boolean).map(f=>`<code>${f}</code>`).join('')}<ul>${X[i][0].split(';').map(p=>`<li>${p}</li>`).join('')}</ul><p><strong>דוגמה:</strong> <bdi>${X[i][1]}</bdi></p><p><strong>טעות נפוצה:</strong> ${X[i][2]}</p><p><strong>טיפ:</strong> ${c[4]}</p></details>`}
+function draw(){
+  const s=$('q').value.trim().toLowerCase();
+  const has=t=>t.toLowerCase().includes(s);
+  const items=SUBJ.map((u,n)=>{
+    if(u[0]==='מערכות תקשורת'){
+      const own=!s||has(u[0]+' '+u[1]);
+      const inner=COMMS.map((c,i)=>own||has(c.join(' '))?commsChapter(c,i):'').join('');
+      return inner?`<details><summary><b>${n+1}</b>${u[0]}</summary><div class="en">${u[1]}</div>${inner}</details>`:'';
     }
-    if (u[0] === 'מערכות ספרתיות') {
-      const own = !s || has(u[0] + ' ' + u[1]);
-      const inner = DIGITAL.map((c, i) => own || has(c.join(' ')) ? topicChapter(c, i) : '').join('');
-      return inner ? `<details><summary><b>${n+1}</b>${u[0]}</summary><div class="en">${u[1]}</div>${inner}</details>` : '';
+    if(u[0]==='מערכות ספרתיות'){
+      const own=!s||has([u[0],u[1],u[2],u[3].join(' '),u[4]].join(' '));
+      const ids=u[5].filter(i=>own||has(C[i].join(' ')+X[i].join(' ')+(i===10?GATES_TABLE:'')));
+      const inner=DIGITAL.map((c,i)=>own||has(c.join(' '))?digitalChapter(c,i):'').join('');
+      if(!own&&!ids.length&&!inner)return '';
+      return `<details><summary><b>${n+1}</b>${u[0]}</summary><div class="en">${u[1]}</div><p>${u[2]}</p>${u[3].map(f=>`<code>${f}</code>`).join('')}${u[4]?`<pre dir="ltr" style="text-align:left;overflow-x:auto">${esc2(u[4])}</pre>`:''}${ids.map(chapter).join('')}${inner}</details>`;
     }
-    const own = !s || has([u[0], u[1], u[2], u[3].join(' '), u[4]].join(' '));
-    if (!own) return '';
-    return `<details><summary><b>${n+1}</b>${u[0]}</summary><div class="en">${u[1]}</div><p>${u[2]}</p>${u[3].map(f=>`<code>${f}</code>`).join('')}</details>`;
+    const own=!s||has([u[0],u[1],u[2],u[3].join(' '),u[4]].join(' '));
+    const ids=u[5].filter(i=>own||has(C[i].join(' ')+X[i].join(' ')+(i===10?GATES_TABLE:'')));
+    if(!own&&!ids.length)return '';
+    return `<details><summary><b>${n+1}</b>${u[0]}</summary><div class="en">${u[1]}</div><p>${u[2]}</p>${u[3].map(f=>`<code>${f}</code>`).join('')}${u[4]?`<pre dir="ltr" style="text-align:left;overflow-x:auto">${esc2(u[4])}</pre>`:''}${ids.map(chapter).join('')}</details>`;
   }).filter(Boolean);
-  $('q-count').textContent = `${items.length} / ${SUBJ.length} מקצועות`;
-  $('list').innerHTML = items.join('') || '<p>לא נמצא נושא. נסה מונח אחר, למשל קרנו או FM.</p>';
+  $('q-count').textContent=`${items.length} / ${SUBJ.length} מקצועות`;
+  $('list').innerHTML=items.join('')||'<p>לא נמצא נושא. נסה מונח אחר, למשל op-amp.</p>';
 }
+$('q').oninput=()=>{saveState({q:$('q').value});draw()};draw();
 
-// Tabs & Swipe
-let curTab = 0;
-function goTab(i) {
-  curTab = Math.max(0, Math.min(1, i));
-  document.querySelectorAll('.tab').forEach((t, idx) => t.classList.toggle('active', idx === curTab));
-  $('track').style.transform = `translateX(${curTab * 50}%)`;
-}
 
-let sx = 0, sy = 0;
-const area = $('swipe-area');
-area.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
-area.addEventListener('touchend', e => {
-  const dx = e.changedTouches[0].clientX - sx;
-  const dy = e.changedTouches[0].clientY - sy;
-  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-    if (dx > 0 && curTab === 0) goTab(1);
-    else if (dx < 0 && curTab === 1) goTab(0);
-  }
-}, {passive:true});
+const fmt=(v,u)=>{if(!isFinite(v))return'—';if(v===0)return'0 '+u;for(const[m,p]of[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']])if(Math.abs(v)>=m)return+(v/m).toFixed(3)+' '+p+u;return v.toPrecision(3)+' '+u};
+const UNITS=[['p',1e-12],['n',1e-9],['µ',1e-6],['m',1e-3],['',1],['k',1e3],['M',1e6]];
+const K=[
+["חוק אום — מציאת זרם (I)",[["V",5,"V",""],["R",220,"Ω",""]],(v,r)=>'I = '+fmt(v/r,'A')+' | P = '+fmt(v*v/r,'W'),true],
+["חוק אום — מציאת התנגדות (R)",[["V",5,"V",""],["I",10,"A","m"]],(v,i)=>'R = '+fmt(v/i,'Ω')+' | P = '+fmt(v*i,'W'),true],
+["חוק אום — מציאת מתח (V)",[["I",10,"A","m"],["R",220,"Ω",""]],(i,r)=>'V = '+fmt(i*r,'V')+' | P = '+fmt(i*i*r,'W'),true],
+["נגד ל-LED",[["Vs",5,"V",""],["Vf",2,"V",""],["I",10,"A","m"]],(v,f,i)=>v>f?'R = '+fmt((v-f)/i,'Ω'):'Vs חייב להיות גדול מ-Vf',true],
+["מחלק מתח",[["Vin",5,"V",""],["R1",10,"Ω","k"],["R2",20,"Ω","k"]],(v,a,b)=>'Vout = '+fmt(v*b/(a+b),'V'),true],
+["מחלק זרם",[["Iin",10,"A","m"],["R1",10,"Ω","k"],["R2",20,"Ω","k"]],(i,a,b)=>'I1 = '+fmt(i*b/(a+b),'A')+' | I2 = '+fmt(i*a/(a+b),'A'),true],
+["תדר קיטעון RC",[["R",10,"Ω","k"],["C",100,"F","n"]],(r,c)=>'fc = '+fmt(1/(2*Math.PI*r*c),'Hz'),true],
+["טיימר 555 astable",[["R1",1,"Ω","k"],["R2",10,"Ω","k"],["C",10,"F","µ"]],(a,b,c)=>'f = '+fmt(1.44/((a+2*b)*c),'Hz')+' | D = '+(100*(a+b)/(a+2*b)).toFixed(1)+'%',true],
+["רזולוציית ADC",[["Vref",5,"V",""],["N (bits)",10]],(v,n)=>'LSB = '+fmt(v/2**n,'V'),true],
+["מציאת ND ב-ADC (מ-Vin)",[["Vin",2.5,"V",""],["Vref",5,"V",""],["N (bits)",10]],(vin,vref,n)=>{const maxCode=2**n-1;const nd=Math.min(maxCode,Math.max(0,Math.round((vin/vref)*(2**n))));return `קוד 0..${maxCode} → ND = ${nd} (≈ ${(vin/vref*(2**n)).toFixed(2)})`},true],
+["המרת יחס לינארי ל-dB",[["יחס (x)",10]],x=>'X = '+(10*Math.log10(x)).toFixed(2)+' dB',true],
+["המרת dB למספר רגיל",[["X (dB)",10]],db=>`x = 10^(dB/10) = ${Math.pow(10,db/10).toPrecision(4)} (הספק) | 10^(dB/20) = ${Math.pow(10,db/20).toPrecision(4)} (מתח/זרם)`,false],
+["נצילות AM (לפי m)",[["m (0-1)",0.8]],m=>'η = '+((1/(1+2/(m*m)))*100).toFixed(2)+'%',true],
+["רוחב פס FM (קרסון)",[["Δf",75,"Hz","k"],["fm",15,"Hz","k"]],(df,fm)=>'β = '+(df/fm).toFixed(2)+' | BW = '+fmt(2*(df+fm),'Hz'),true],
+["הספק ונצילות AM",[["Vc",10,"V",""],["m",0.2],["R",50,"Ω",""]],(v,m,r)=>{const p=v*v/(2*r);return 'Pc = '+fmt(p,'W')+' | P = '+fmt(p*(1+m*m/2),'W')+' | η = '+(100*m*m/(2+m*m)).toFixed(2)+'%'},true],
+["פריס: שני מגברים",[["G1 (dB)",10],["NF1 (dB)",3],["NF2 (dB)",5]],(g,a,b)=>{const f=x=>10**(x/10);return 'NF = '+(10*Math.log10(f(a)+(f(b)-1)/f(g))).toFixed(3)+' dB'},false],
+["תדר מתנד ותדר ראי",[["fRF",600,"Hz","k"],["fIF",455,"Hz","k"]],(r,i)=>'fLO = '+fmt(r+i,'Hz')+' | fIM = '+fmt(r+2*i,'Hz'),true],
+["RC לגלאי מעטפת",[["fc",500,"Hz","k"],["fm",2.5,"Hz","k"],["m (<1)",0.4]],(c,f,m)=>{if(m>=1)return 'm חייב להיות קטן מ-1';const a=1/c,b=1/(2*f*Math.log((1+m)/(1-m)));return 'τmin = '+fmt(a,'s')+' | τmax = '+fmt(b,'s')+' | τopt = '+fmt(Math.sqrt(a*b),'s')},true]];
+$('sel').innerHTML=K.map((k,i)=>`<option value="${i}">${k[0]}</option>`).join('');
+function run(){
+  const calc=K[$('sel').value];
+  const needPos=calc[3]!==false;
+  const rows=[...$('fields').querySelectorAll('label')];
+  const a=rows.map(row=>{
+    const inp=row.querySelector('input');
+    const sel=row.querySelector('select');
+    const val=inp.value===''?NaN:+inp.value;
+    return sel?val*(+sel.value):val;
+  });
+  const valid=needPos?a.every(x=>x>0):a.every(x=>isFinite(x));
+  $('out').textContent=valid?calc[2](...a):(needPos?'הזן ערכים חיוביים':'הזן מספר תקין');
+}
+function form(){
+  $('fields').innerHTML=K[$('sel').value][1].map(f=>{
+    const [lbl,val,unit,defP='']=f;
+    if(!unit)return `<label>${lbl}<input type="number" step="any" dir="ltr" value="${val}"></label>`;
+    const opts=UNITS.map(([p,m])=>`<option value="${m}" ${p===defP?'selected':''}>${p}${unit}</option>`).join('');
+    return `<label>${lbl}<div class="inp-row"><input type="number" step="any" dir="ltr" value="${val}"><select aria-label="יחידה">${opts}</select></div></label>`;
+  }).join('');
+  run();
+}
+$('sel').onchange=()=>{saveState({calcIdx:+$('sel').value});form()};$('fields').oninput=run;$('fields').onchange=run;
 
-// Calculators
-function calcOhm() {
-  const v = parseFloat($('ohm-v').value), i = parseFloat($('ohm-i').value), r = parseFloat($('ohm-r').value);
-  const okV = !isNaN(v), okI = !isNaN(i), okR = !isNaN(r);
-  if (okI && okR && !okV) { const res = i*r; $('ohm-v').value = res.toFixed(4); $('ohm-res').textContent = `V = ${res.toFixed(4)} V | P = ${(res*i).toFixed(4)} W`; }
-  else if (okV && okR && !okI) { const res = v/r; $('ohm-i').value = res.toFixed(4); $('ohm-res').textContent = `I = ${res.toFixed(4)} A | P = ${(v*res).toFixed(4)} W`; }
-  else if (okV && okI && !okR) { const res = v/i; $('ohm-r').value = res.toFixed(4); $('ohm-res').textContent = `R = ${res.toFixed(4)} Ω | P = ${(v*i).toFixed(4)} W`; }
-  else { $('ohm-res').textContent = 'השאר בדיוק שדה אחד ריק לחישוב'; }
-}
-function calcCD() {
-  const it = parseFloat($('cd-it').value), r1 = parseFloat($('cd-r1').value), r2 = parseFloat($('cd-r2').value);
-  if (isNaN(it)||isNaN(r1)||isNaN(r2)||r1+r2===0) { $('cd-res').textContent = 'הזן ערכים תקינים'; return; }
-  const i1 = it * (r2 / (r1 + r2)), i2 = it * (r1 / (r1 + r2));
-  $('cd-res').textContent = `I1 = ${i1.toFixed(4)} A | I2 = ${i2.toFixed(4)} A`;
-}
-function calcUnit() {
-  const v = parseFloat($('u-val').value), f = parseFloat($('u-from').value), t = parseFloat($('u-to').value);
-  if (isNaN(v)) { $('u-res').textContent = 'הזן ערך תקין'; return; }
-  $('u-res').textContent = `${(v * f / t).toPrecision(6)}`;
-}
-function calcADC() {
-  const vref = parseFloat($('adc-vref').value), n = parseInt($('adc-n').value, 10);
-  const vin = parseFloat($('adc-vin').value), nd = parseFloat($('adc-nd').value);
-  if (isNaN(vref)||isNaN(n)) { $('adc-res').textContent = 'הזן Vref ו-n'; return; }
-  const levels = Math.pow(2, n), step = vref / levels;
-  if (!isNaN(vin) && isNaN(nd)) {
-    const calcNd = Math.round((vin / vref) * (levels - 1));
-    $('adc-nd').value = calcNd;
-    $('adc-res').textContent = `ND = ${calcNd} (0x${calcNd.toString(16).toUpperCase()}) | step = ${step.toFixed(5)} V`;
-  } else if (!isNaN(nd) && isNaN(vin)) {
-    const calcVin = (nd / (levels - 1)) * vref;
-    $('adc-vin').value = calcVin.toFixed(4);
-    $('adc-res').textContent = `Vin = ${calcVin.toFixed(4)} V | step = ${step.toFixed(5)} V`;
-  } else {
-    $('adc-res').textContent = `step = ${step.toFixed(5)} V (השאר Vin או ND ריק)`;
-  }
-}
-function calcBJT() {
-  const b = parseFloat($('bjt-b').value), a = parseFloat($('bjt-a').value);
-  if (!isNaN(b) && isNaN(a)) { const res = b / (b + 1); $('bjt-a').value = res.toFixed(5); $('bjt-res').textContent = `α = ${res.toFixed(5)}`; }
-  else if (!isNaN(a) && isNaN(b) && a < 1) { const res = a / (1 - a); $('bjt-b').value = res.toFixed(3); $('bjt-res').textContent = `β = ${res.toFixed(3)}`; }
-  else { $('bjt-res').textContent = 'הזן β או α (קטן מ-1)'; }
-}
-function calcDB() {
-  const v = parseFloat($('db-val').value), m = $('db-mode').value;
-  if (isNaN(v)) { $('db-res').textContent = 'הזן ערך'; return; }
-  let out = '';
-  if (m === 'p2db') out = `${(10 * Math.log10(v)).toFixed(3)} dB`;
-  else if (m === 'db2p') out = `${Math.pow(10, v / 10).toFixed(4)} (Power ratio)`;
-  else if (m === 'v2db') out = `${(20 * Math.log10(v)).toFixed(3)} dB`;
-  else out = `${Math.pow(10, v / 20).toFixed(4)} (V/I ratio)`;
-  $('db-res').textContent = out;
-}
+const TABS=['topics','calc','parts'];
+let curTab=0;
+function setTab(i,dir=0){
+  const next=(i+TABS.length)%TABS.length;
+  const curEl=$(TABS[curTab]);
+  curEl.classList.remove('snap-back','anim-right','anim-left');
+  curEl.style.transform='';
+  curEl.style.opacity='';
+  if(next===curTab)return;
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
-draw();
+  curTab=next;
+  saveState({tab:curTab});
+  TABS.forEach((s,j)=>{
+    const el=$(s);
+    const active=j===curTab;
+    el.hidden=!active;
+    el.classList.remove('snap-back','anim-right','anim-left');
+    el.style.transform='';
+    el.style.opacity='';
+    $('t'+(j+1)).setAttribute('aria-pressed',active);
+  });
+
+  const nextEl=$(TABS[curTab]);
+  void nextEl.offsetWidth;
+  nextEl.classList.add(dir<0?'anim-left':'anim-right');
+  window.scrollTo({top:0,behavior:'instant'});
+}
+TABS.forEach((id,i)=>$('t'+(i+1)).onclick=()=>setTab(i,i>curTab?1:-1));
+(()=>{
+  const stage=document.querySelector('.stage');
+  let sx=0,sy=0,dx=0,tracking=false,locked=false,rafId=0;
+  const ignoreSwipe=t=>!!t.closest('input,select,textarea,pre,.table-wrap,code,#res');
+  const applyDrag=()=>{
+    rafId=0;
+    if(!tracking||!locked)return;
+    const el=$(TABS[curTab]);
+    const clamped=Math.max(-130,Math.min(130,dx*0.65));
+    el.style.transform=`translate3d(${clamped}px,0,0)`;
+    el.style.opacity=String(Math.max(0.75,1-Math.abs(clamped)/320));
+  };
+  stage.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1||ignoreSwipe(e.target)){tracking=false;return}
+    sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;tracking=true;locked=false;
+    const el=$(TABS[curTab]);
+    el.classList.remove('snap-back','anim-right','anim-left');
+  },{passive:true});
+  stage.addEventListener('touchmove',e=>{
+    if(!tracking||e.touches.length!==1)return;
+    dx=e.touches[0].clientX-sx;
+    const dy=e.touches[0].clientY-sy;
+    if(!locked){
+      if(Math.abs(dx)<10&&Math.abs(dy)<10)return;
+      if(Math.abs(dy)>Math.abs(dx)*1.2){tracking=false;return}
+      locked=true;
+    }
+    if(!rafId)rafId=requestAnimationFrame(applyDrag);
+  },{passive:true});
+  const endSwipe=()=>{
+    if(rafId){cancelAnimationFrame(rafId);rafId=0}
+    if(!tracking)return;
+    tracking=false;
+    const el=$(TABS[curTab]);
+    if(locked&&Math.abs(dx)>52){
+      const dir=dx>0?1:-1;
+      setTab(curTab+dir,dir);
+    }else{
+      el.classList.add('snap-back');
+      el.style.transform='';
+      el.style.opacity='';
+    }
+  };
+  stage.addEventListener('touchend',endSwipe,{passive:true});
+  stage.addEventListener('touchcancel',endSwipe,{passive:true});
+})();
+
+const P=[
+['נגד Resistor','מגביל זרם, מחלק מתח וממיר זרם למתח.','V=IR;P=I²R=V²/R;Series: R1+R2;Parallel: R1R2/(R1+R2)','Z=R (phase 0°);P=Vrms·Irms;Vrms=Vpk/√2 (sine)'],
+['קבל Capacitor','אוגר אנרגיה בשדה חשמלי. ב-DC במצב יציב הוא נתק.','Q=CV;E=½CV²;vC(t)=V(1-e^(-t/RC));Series: 1/C=1/C1+1/C2;Parallel: C1+C2','i=C·dv/dt;Z=1/(jωC);Xc=1/(2πfC);Current leads voltage by 90°'],
+['סליל Inductor','אוגר אנרגיה בשדה מגנטי. ב-DC אידיאלי הוא קצר.','E=½LI²;iL(t)=(V/R)(1-e^(-tR/L));τ=L/R;Series: L1+L2 (no coupling)','v=L·di/dt;Z=jωL;XL=2πfL;Voltage leads current by 90°;Q=ωL/R'],
+['שנאי Transformer','מעביר הספק בין ליפופים, משנה מתח ומבודד. לא עובד ב-DC קבוע.','DC: no transfer (winding current limited only by R)','Vs/Vp=Ns/Np;Is/Ip=Np/Ns;Zp=(Np/Ns)²·Zs'],
+['דיודה Diode','מוליכה בעיקר בכיוון אחד. משמשת ליישור ולהגנה.','I=Is(e^(V/(n·VT))-1);VT≈25.9mV @300K;Vf≈0.6-0.7V (Si)','rd=n·VT/I;Ripple: ΔV≈I/(f_ripple·C);Full-wave: f_ripple=2f'],
+['זנר Zener','עובדת בפריצה הפוכה כדי לקבע מתח.','Rs=(Vin-Vz)/(Iz+IL);Pz=Vz·Iz','Vripple(out)≈Vripple(in)·rz/(Rs+rz)'],
+['LED','פולט אור. חייבים להגביל את הזרם.','R=(Vs-Vf)/I;P=Vf·I','PWM: Iavg=D·Ipk;Protect from reverse voltage on AC'],
+['BJT','זרם בסיס קטן שולט בזרם collector.','Ic=β·Ib;Ie=Ib+Ic;β=α/(1-α);α=β/(β+1);Switch: Ib≈Ic/10;P≈Vce·Ic','gm=Ic/VT;re=VT/Ic;Av≈-Rc/(re+RE);rin≈(β+1)(re+RE)'],
+['MOSFET','מתח gate שולט בזרם. כניסה כמעט ללא זרם DC.','Sat: Id=(k/2)(Vgs-Vth)²;On: P=Id²·Rds(on);Sat when Vds≥Vgs-Vth (NMOS)','gm=2Id/(Vgs-Vth);Av≈-gm·RD/(1+gm·RS);Psw≈½·V·I·(tr+tf)·f'],
+['JFET','מוליך כש-Vgs=0. נסגר במתח gate הפוך.','Id=Idss(1-Vgs/Vp)²','gm=(2·Idss/|Vp|)(1-Vgs/Vp);Av≈-gm·RD'],
+['מגבר שרת Op-amp','מגבר דיפרנציאלי בעל הגבר גבוה מאוד.','Non-inv: G=1+Rf/Rg;Inv: G=-Rf/Rin;Vout(err)≈Vos·(1+Rf/Rg)','f(-3dB)≈GBW/Gn;Full-power BW=SR/(2πVpk);Integrator: G=-1/(jωRC)'],
+['מייצב Regulator','שומר על מתח מוצא קבוע.','LM317: Vout≈1.25(1+R2/R1);P=(Vin-Vout)·Iout;η≈Vout/Vin (linear)','PSRR=20log(ΔVin/ΔVout)'],
+['גביש Crystal','מהוד מכני-חשמלי יציב מאוד.','DC: open circuit','fs=1/(2π√(Lm·Cm));CL=C1C2/(C1+C2)+Cstray'],
+['ממסר Relay','סליל שמפעיל מגע מבודד. דורש flyback diode ב-DC.','Icoil=V/Rcoil;P=V²/Rcoil','AC coil: I=V/√(R²+(ωL)²)'],
+['נתיך Fuse','נשרף בזרם יתר ומגן על המעגל.','Choose: I_rating≥1.25·I_normal (typical);V_rating≥V_circuit','Use RMS current;Check I²t for inrush']];
+const D=[
+['Resistance, tolerance, power rating, tempco (ppm/°C), max voltage','הגבלת זרם, pull-up/down, מחלק מתח, shunt למדידת זרם','מדידת Ω כשהרכיב מנותק מהמעגל','הספק בלי מרווח: בחר לפחות פי 2'],
+['Capacitance, voltage rating, ESR, ripple current, dielectric (C0G, X7R)','decoupling, סינון, coupling, תזמון','מצב קיבול; פורקים לפני המדידה','היפוך קוטביות באלקטרוליטי; X7R מאבד קיבול תחת מתח DC'],
+['Inductance, saturation current, DCR, self-resonant frequency','buck/boost, מסננים, choke','רציפות ו-DCR נמוך; להשראות צריך LCR meter','חציית saturation current; ניתוק זרם בלי מסלול יוצר spike'],
+['Turns ratio, VA rating, frequency range, isolation voltage','ספקים, בידוד, תיאום אימפדנס','רציפות בכל ליפוף ונתק בין הליפופים','תדר נמוך מהמתוכנן גורם לרוויה'],
+['Vf, If(max), reverse voltage, trr, leakage','יישור, flyback, clamp; Schottky למיתוג מהיר','מצב diode: קריאה בכיוון אחד בלבד','דיודת יישור איטית (1N4007) ב-switching מהיר'],
+['Vz, Iz(min), Pz(max), dynamic resistance','מתח ייחוס פשוט, הגנת כניסה','מצב diode מראה רק את הכיוון הקדמי; Vz בודקים עם ספק ונגד','לשים בלי נגד טורי'],
+['Vf (by color), If, luminous intensity, viewing angle','חיווי, תאורה, optocoupler','מצב diode מדליק חלש חלק מה-LEDs','נגד אחד לכמה LEDs במקביל'],
+['hFE, Vceo, Ic(max), Vce(sat), fT','מגבר, מתג, מקור זרם','מצב diode: B-E ו-B-C מתנהגים כדיודות','להניח סדר פינים: תמיד לבדוק datasheet'],
+['Vds, Id, Rds(on), Vgs(th), Qg, Vgs(max)','מתג הספק, H-bridge, ממירים','body diode במצב diode; ה-gate נתק לשאר','ESD על ה-gate וחריגה מ-Vgs(max)'],
+['Idss, Vp, gm, Vds(max), gate leakage','כניסה בעלת אימפדנס גבוה, מקור זרם, מתג אנלוגי','צומת gate כדיודה; מוליכות בין D ל-S','לתכנן לפי Idss יחיד: הפיזור גדול'],
+['GBW, slew rate, Vos, Ib, input/output range, noise','buffer, הגברה, מסננים, integrator','בודקים במעגל buffer: Vout עוקב אחרי Vin','חריגה מ-input common-mode range'],
+['Vout, dropout, Iout(max), quiescent current, θja','הזנה יציבה למעגלים','מודדים Vin ו-Vout תחת עומס','קבל מוצא עם ESR לא מתאים גורם לתנודות'],
+['Frequency, tolerance (ppm), load capacitance, ESR','clock למיקרו-בקר, RTC, תקשורת','מולטימטר לא מספיק; בודקים בסקופ עם probe במצב x10','קבלי עומס לא תואמים ל-CL'],
+['Coil voltage, coil resistance, contact rating (AC/DC)','מיתוג עומסים מבודדים','התנגדות סליל; רציפות NO/NC','להניע סליל ישירות מפין GPIO'],
+['Current rating, voltage rating, breaking capacity, fast/slow blow, I²t','הגנת ספקים וחיווט','רציפות, כשהמעגל מנותק','להחליף בנתיך גדול יותר']];
+P.forEach((p,i)=>p.push(...D[i]));
+const deep=d=>`<h3>איך זה עובד במעגל</h3><p>${d[0]}</p><pre dir="ltr" style="text-align:left;overflow-x:auto">${d[1]}</pre><h3>תכנון שלב אחר שלב</h3>${d[2].split(';').map(x=>`<code>${x}</code>`).join('')}<p>${d[3]}</p>`;
+P[0][8]=['נגד ממיר זרם למפל מתח. במחלק מתח אותו זרם עובר בשני הנגדים, ולכן המתח מתחלק לפי היחס. עומס שמחובר ליציאה נמצא במקביל ל-R2 ומוריד את המתח.','Vin --[R1]--+-- Vout\n            |\n           [R2]  (|| RL)\n            |\n           GND','Vin=12V, R1=R2=10k -> Vout=6V;Add RL=10k: R2||RL=5k;Vout=12*5/(10+5)=4V;Vth=6V, Rth=5k','כלל אצבע: זרם המחלק גדול לפחות פי 10 מזרם העומס. מחלק מתח אינו ספק כוח.'];
+P[1][8]=['קבל נטען דרך ההתנגדות שבמעגל ולכן המתח עליו לא קופץ. בתדר נמוך הוא כמעט נתק, ובתדר גבוה כמעט קצר. לכן RC יוצר מסנן, ו-C צמוד לשבב מספק פולסי זרם.','Vin --[R]--+-- Vout\n           |\n          [C]\n           |\n          GND','R=1k, C=100nF -> τ=100us;fc=1/(2πRC)=1.59kHz;|H|=1/√(1+(f/fc)²);At fc: 0.707 (-3dB), at 10fc: ~0.1 (-20dB);PSU: C≈I/(f·ΔV)=0.5/(100*1)=5000uF','המופע ב-fc הוא -45°. החלפת מקומות בין R ל-C נותנת high-pass.'];
+P[2][8]=['סליל שומר על הזרם. ב-buck כשהמתג סגור הזרם עולה ואוגר אנרגיה, וכשהוא פתוח הזרם ממשיך דרך הדיודה אל העומס.','Vin --[SW]--+--[L]--+-- Vout\n            |       |\n           [D^]    [C]\n            |       |\n           GND     GND','Vin=12V, Vout=5V, f=500kHz, ΔIL=0.3A;D=5/12=0.417;L=(Vin-Vout)·D/(f·ΔIL)=19.4uH -> 22uH;Ipk=Iout+ΔIL/2','בוחרים Isat מעל Ipk עם מרווח. החישוב מניח continuous conduction ורכיבים אידיאליים.'];
+P[4][8]=['בגשר יישור שתי דיודות מוליכות בכל חצי מחזור, כך שהעומס תמיד מקבל אותה קוטביות. הקבל נטען בשיאים ומספק זרם ביניהם.','AC ~ --> [4x diode bridge] --+-- Vdc\n                             |\n                            [C] || [LOAD]\n                             |\n                            GND','12Vrms -> Vpk=12*√2=17V;Vdc(peak)=17-2*0.7=15.6V;50Hz mains -> ripple 100Hz;I=0.5A, ΔV=1V -> C=5000uF','מתח הדיודה ההפוך צריך להיות מעל Vpk עם מרווח, והזרם בפולסי הטעינה גדול בהרבה מהממוצע.'];
+P[7][8]=['במגבר common-emitter מחלק המתח קובע את הבסיס, RE קובע את הזרם, ושינוי בזרם יוצר מתח הפוך על RC. לכן ההגבר שלילי.','        +12V\n     |       |\n   [47k]   [5.6k]\n     |       +--||-- out\nin -||--B  (NPN)\n     |       E\n   [10k]   [1.5k]\n     |       |\n    GND     GND','Vb=12*10/57=2.1V;Ve=Vb-0.65=1.45V;Ic≈Ve/RE=0.97mA;Vc=12-Ic*5.6k≈6.6V;re=25mV/Ic≈26Ω;Av=-RC/(re+RE)≈-3.7;RE bypassed: Av≈-RC/re≈-215;Rin≈47k||10k||(β·(re+RE)), β=100: ≈7.8k','קבל מקביל ל-RE מעלה את ההגבר, אבל מוסיף עיוות ומקטין את Rin. עומס ביציאה מקטין את ההגבר.'];
+P[8][8]=['כמתג low-side העומס בין ההזנה ל-drain. מתח ב-gate סוגר את המעגל. בעומס אינדוקטיבי הדיודה נותנת לזרם מסלול בכיבוי.','+12V --+--[MOTOR]--+\n       +---|<|-----+\n                   D\nPWM --[220Ω]--+--- G (N-MOS)\n            [100k] S\n              |    |\n             GND  GND','I=2A, Rds(on)=30mΩ @ Vgs=4.5V;Pcond=4*0.03=0.12W (at D=100%);t_sw≈Qg/Ig=30nC/25mA=1.2us;Psw≈½·12·2·(2.4us)·20kHz≈0.58W;Tj=Ta+P·θja','ב-PWM מהיר הפסדי המיתוג יכולים לעבור את הפסדי ההולכה. בחר logic-level MOSFET ל-5V.'];
+P[10][8]=['המשוב מחזיר חלק מהמוצא לכניסה ההפוכה. המגבר משנה את המוצא עד ששתי הכניסות כמעט שוות, ולכן ההגבר נקבע על ידי הנגדים.','sensor --- (+)\\\n               >---+--- Vout\n         +- (-)/   |\n         |        [49k]\n         +---------+\n         |\n        [1k]\n         |\n        GND','0-100mV -> 0-5V: G=50;Rg=1k, Rf=49k;GBW=1MHz -> BW≈20kHz;Vos=3mV -> Vout error=150mV','צריך op-amp עם rail-to-rail מתאים, ועם Vos נמוך אם השגיאה גדולה מדי.'];
+P[3][8]=['זרם חילופין בליפוף הראשוני יוצר שטף משתנה בליבה, והשטף משרה מתח במשני. יחס הכריכות קובע את המתח, וההספק נשמר בקירוב. אחרי יישור וקבל הזרם מגיע בפולסים, ולכן צריך מרווח ב-VA.','230Vac ~ [Np]||[Ns] ~ 12Vac --> bridge --> C --> load','Ns/Np=12/230=0.052;Ip≈1A*0.052=52mA (ideal);Idc≈0.62*Isec (bridge + C);For 1A DC: Isec≈1.6A -> VA≈12*1.6≈20VA','ללא עומס המתח במשני גבוה מהנקוב. צד הרשת מסוכן: חובה נתיך, בידוד ומארז סגור.'];
+P[5][8]=['בפריצה הפוכה המתח על הזנר כמעט קבוע. הנגד הטורי סופג את ההפרש, והזרם שהעומס לא לוקח עובר בזנר.','Vin --[Rs]--+-- Vout=5.1V\n            |        |\n        [Zener]    [RL]\n            |        |\n           GND      GND','Vin=10..14V, IL=0..20mA, Iz(min)=5mA;Rs≤(10-5.1)/25mA=196Ω -> 180Ω;Iz(max)=(14-5.1)/180=49mA;Pz=5.1*49mA=0.25W -> 0.5W part;P(Rs)=8.9²/180=0.44W -> 1W part','בודקים את שני הקצוות: מתח כניסה מינימלי בעומס מלא, ומתח מקסימלי בלי עומס.'];
+P[6][8]=['הזרם ב-LED עולה בחדות עם המתח, ולכן קובעים זרם ולא מתח. בחיבור טורי אותו זרם עובר בכל ה-LEDs.','+12V --[R]--|>|--|>|--|>|-- GND','3 red LEDs, Vf=2V, I=15mA;R=(12-6)/15mA=400Ω -> 390Ω;I=6/390=15.4mA;P(R)=6²/390=92mW;PWM D=30%: Iavg=4.6mA','ככל שנשאר פחות מתח על הנגד, הזרם רגיש יותר לשינויים ב-Vf ובהזנה. ל-LED הספק משתמשים ב-constant current driver.'];
+P[9][8]=['JFET מוליך כבר ב-Vgs=0. ב-self-bias נגד ה-source מעלה את ה-source מעל ה-gate, וכך נוצר Vgs שלילי ויציב.','        +15V\n         |\n       [2.4k]\n         +---- out\nin -||--+- G (N-JFET)\n        |  S\n      [1M] [820Ω]\n        |  |\n       GND GND','Idss=10mA, Vp=-4V, target Id=2.5mA;Vgs=Vp(1-√(Id/Idss))=-2V;Rs=2V/2.5mA=800Ω -> 820Ω;Vd=15-2.5mA*2.4k=9V;gm=(2*10/4)*0.5=2.5mS;Av≈-gm*Rd=-6 (Rs bypassed);Av≈-6/(1+gm*Rs)≈-2 (no bypass)','Idss ו-Vp משתנים מאוד בין יחידות, ולכן מודדים או בודקים את שני קצוות ה-datasheet.'];
+P[11][8]=['המייצב משווה חלק מהמוצא למתח ייחוס פנימי ומתקן את טרנזיסטור המעבר. ב-LM317 המתח בין OUT ל-ADJ הוא 1.25V.','Vin --[IN  LM317  OUT]--+-- Vout\n           [ADJ]       [240Ω]\n             +----------+\n           [720Ω]\n             |\n            GND','R2=R1*(Vout/1.25-1)=240*3=720Ω;Iadj error≈50uA*720=36mV;Vin=12V, Iout=0.5A: P=7*0.5=3.5W;θja(max)=(125-40)/3.5=24°C/W','ה-24°C/W הוא ההתנגדות התרמית הכוללת, ולכן צריך גוף קירור. מוסיפים קבלים בכניסה ובמוצא לפי ה-datasheet.'];
+P[12][8]=['הגביש רוטט מכנית ומתנהג כמהוד עם Q גבוה מאוד. המגבר שבתוך המיקרו-בקר מקיים את התנודה, ושני הקבלים קובעים את ה-load capacitance.','MCU XTAL1 --+--[XTAL]--+-- XTAL2\n            |          |\n           [C1]       [C2]\n            |          |\n           GND        GND','CL=18pF, Cstray=4pF;C1=C2=2*(CL-Cstray)=28pF -> 27pF;32768Hz, 20ppm -> 1.7s error per day','מניחים את הגביש והקבלים צמוד לפינים, עם מסלולים קצרים.'];
+P[13][8]=['זרם בסליל מושך עוגן שסוגר מגע. הסליל אינדוקטיבי, ובכיבוי הדיודה מונעת spike שיהרוס את הטרנזיסטור.','+5V --+--[coil]--+\n      +---|<|----+\n                 C\nGPIO --[560Ω]--- B (NPN)\n                 E\n                GND','Coil 5V, 70Ω -> I=71mA;Forced β=10: Ib≈7mA;Rb=(5-0.7)/7mA=614Ω -> 560Ω;Ib=7.7mA (check GPIO limit)','דירוג המגע ב-DC נמוך בדרך כלל מאשר ב-AC, כי הקשת לא נכבית מעצמה.'];
+P[14][8]=['הנתיך מחובר בטור. החום I²R ממיס את החוט, ולכן הזמן עד לניתוק תלוי בגודל הזרם. הוא לא מנתק מיד בזרם הנקוב.','L/+ --[FUSE]-- circuit -- N/-','I_normal=0.8A -> I_rating≥1.25*0.8=1A;Inrush 20A for 2ms: I²t=400*0.002=0.8A²s;Fuse melting I²t must be well above 0.8A²s','עם זרם התנעה גבוה בוחרים slow-blow. ה-breaking capacity חייב להתאים לזרם הקצר האפשרי.'];
+P.push(['סליל טסלה Tesla coil','שנאי תהודה עם ליבת אוויר: ראשוני של מעט ליפופים ומשני של מאות ליפופים. כששני הצדדים מכוונים לאותו תדר, האנרגיה עוברת למשני והמתח בקצהו עולה מאוד.','Supply charges Cp: E=½Cp·Vp²;Slayer exciter: 9V DC input','f=1/(2π√(L·C));Tuned: Lp·Cp=Ls·Cs;Vs≈Vp·√(Cp/Cs) (ideal);Wheeler: L(µH)=r²N²/(9r+10l) [inch];k≈0.1–0.2','Ls, Cs (self + top load), coupling k, Q, resonant frequency','הדגמת תהודה, הדלקת נורת פלורוסנט ללא חוטים, לימוד RF','מקרבים נורת ניאון או פלורוסנט קטנה, בלי לגעת במשני','להשתמש במתח רשת או להפעיל ליד טלפון, מחשב או קוצב לב',['בדגם לימודי (slayer exciter) הטרנזיסטור מקבל משוב מתחתית המשני ומתנדנד בעצמו בתדר התהודה. זהו דגם קטן במתח נמוך. סלילי spark gap המוזנים מהרשת מסוכנים מאוד ואינם מתאימים לבנייה ביתית ללא הדרכה.','+9V --+---[22k]---+--- B (2N2222)\n      |           |    C --- primary (3-4 turns) --- +9V\n  [primary]      (secondary bottom)  E --- GND\n  LED: cathode to B, anode to GND','Secondary: N=500, diameter 2in (r=1), length 6in;Ls=1*250000/(9+60)=3620uH;Cs≈10pF (estimate);f=1/(2π√(3.62mH*10pF))≈840kHz','גם בדגם קטן אפשר לקבל כוויית RF והטרנזיסטור מתחמם. מפעילים לזמן קצר. אם אין תנודה, מחליפים את חיבורי הראשוני.']]);
+const U=['R pull-up 4.7k–10k לכניסות ו-I²C;shunt של 0.1Ω: ב-1A נופלים 100mV;gate resistor של 100–470Ω ל-MOSFET','decoupling: \u200f100nF צמוד לכל IC;bulk של 10–1000µF בכניסת ההזנה;debounce: \u200f10k + 100nF (τ=1ms)','buck/boost בתדר 100kHz–2MHz;מסנן LC להזנה;ferrite bead לדיכוי EMI','ספק ליניארי מהרשת;flyback בספקים ממותגים;בידוד אותות ו-gate drive','1N4148: אותות מהירים;1N5819 Schottky: הגנת קוטביות ו-buck;1N4007: יישור 50Hz','clamp של 3.3V לכניסת ADC;הגנת gate מפני Vgs גבוה;ייחוס מתח זול','חיווי מצב;PWM לעמעום מעל 200Hz למניעת הבהוב;IR LED לשלט רחוק','2N2222/BC547: מיתוג עומסים קטנים;differential pair בכניסת מגברים;current mirror','IRLZ44N: מנוע או LED strip מבקר;H-bridge לשינוי כיוון מנוע;high-side load switch','קדם-מגבר למיקרופון;current source פשוט (gate ל-source);mute ו-sample and hold','MCP6002: חיישנים ב-3.3V/5V;TL072: אודיו עם ±12V;LM358: בקרה כללית','AMS1117-3.3 להזנת מיקרו-בקר;LM317 לספק מתכוונן;LDO שקט לאחר buck','16MHz ל-Arduino;32.768kHz ל-RTC;8MHz ל-STM32 עם PLL','מיתוג מאוורר או משאבה;ניתוק בין מתח נמוך למתח גבוה;בחירת מעגל NO/NC ל-fail-safe','נתיך בכניסת סוללה;polyfuse ביציאת USB;הגנת ראשוני שנאי'];
+U.push('הדלקת נורות ללא מגע להדגמה;עקרון התהודה שמשמש גם בטעינה אלחוטית;בעבר: משדרי רדיו');
+P.forEach((p,i)=>p[9]=U[i]);
+function parts(){
+  const s=$('q2').value.trim().toLowerCase();
+  const f=(t,v)=>`<p><strong>${t}</strong></p>`+v.split(';').map(x=>`<code>${x}</code>`).join('');
+  const items=P.filter(p=>!s||p.join(' ').toLowerCase().includes(s)).map(p=>`<details><summary>${p[0]}</summary><p>${p[1]}</p>${f('DC',p[2])}${f('AC',p[3])}<p><strong>פרמטרים ב-datasheet:</strong> <bdi>${p[4]}</bdi></p><p><strong>שימושים:</strong> ${p[5]}</p><h3>מעגלים וערכים טיפוסיים</h3><ul>${p[9].split(';').map(x=>`<li>${x}</li>`).join('')}</ul><p><strong>בדיקה:</strong> ${p[6]}</p><p><strong>טעות נפוצה:</strong> ${p[7]}</p>${p[8]?deep(p[8]):''}</details>`);
+  $('q2-count').textContent=`${items.length} / ${P.length} רכיבים`;
+  $('plist').innerHTML=items.join('')||'<p>לא נמצא רכיב. נסה למשל MOSFET.</p>';
+}
+$('q2').oninput=()=>{saveState({q2:$('q2').value});parts()};parts();
+
+const COL=[['שחור','#111'],['חום','#7a4a1e'],['אדום','#d22'],['כתום','#f80'],['צהוב','#fd0'],['ירוק','#2a4'],['כחול','#26d'],['סגול','#83c'],['אפור','#888'],['לבן','#fff'],['זהב','#c9a227'],['כסף','#bbc']];
+const TOL={1:1,2:2,5:.5,6:.25,7:.1,8:.05,10:5,11:10};
+function bandForm(){const n=+$('bn').value,d=n-2,def=n===4?[1,0,2,10]:[1,0,0,1,1];
+$('bands').innerHTML=def.map((v,i)=>{const ids=i<d?[0,1,2,3,4,5,6,7,8,9]:i===d?[0,1,2,3,4,5,6,7,8,9,10,11]:Object.keys(TOL).map(Number),t=i<d?'ספרה '+(i+1):i===d?'מכפיל':'סבילות';return `<label>${t}<select>${ids.map(k=>`<option value="${k}" ${k===v?'selected':''}>${COL[k][0]}</option>`).join('')}</select></label>`}).join('');band()}
+function band(){const v=[...$('bands').querySelectorAll('select')].map(s=>+s.value),d=v.length-2,m=v[d],r=+v.slice(0,d).join('')*(m===10?.1:m===11?.01:10**m),t=TOL[v[d+1]];
+$('res').innerHTML=v.map(k=>`<i style="width:12px;background:${COL[k][1]};border:1px solid #0004"></i>`).join('');
+$('rout').textContent=(r?fmt(r,'Ω'):'0 Ω')+' ±'+t+'%'}
+$('bn').onchange=bandForm;$('bands').onchange=band;bandForm();
+
+document.querySelectorAll('button[data-clear]').forEach(btn=>{
+  btn.onclick=()=>{
+    const inp=$(btn.dataset.clear);
+    inp.value='';
+    inp.dispatchEvent(new Event('input'));
+  };
+});
+
+// render a/b inside formulas as stacked fractions
+const TOK=/[A-Za-z0-9_.²³°µΔθηωπτβλ√%|]/;
+function group(s,i,dir){const open=dir<0?')':'(',close=dir<0?'(':')';let n=0;for(;i>=0&&i<s.length;i+=dir){if(s[i]===open)n++;else if(s[i]===close&&!--n)return i}return -1}
+function operand(s,i,dir){let j=i;while(j>=0&&j<s.length){const c=s[j];
+if(c===(dir<0?')':'(')){const g=group(s,j,dir);if(g<0)break;j=g+dir}
+else if(TOK.test(c)||(dir<0&&c==='·'))j+=dir;else break}return j-dir}
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const bare=t=>t[0]==='('&&group(t,0,1)===t.length-1?t.slice(1,-1):t;
+function frac(s){for(let k=0;k<s.length;k++){if(s[k]!=='/')continue;
+const a=operand(s,k-1,-1),b=operand(s,k+1,1);if(a>=k||b<=k)continue;
+return frac(s.slice(0,a))+`<span class="fr"><span>${frac(bare(s.slice(a,k)))}</span><span>${frac(bare(s.slice(k+1,b+1)))}</span></span>`+frac(s.slice(b+1))}
+let p=s.indexOf('(');if(p>=0){const q=group(s,p,1);if(q>p)return esc(s.slice(0,p+1))+frac(s.slice(p+1,q))+')'+frac(s.slice(q+1))}
+return esc(s)}
+const fix=()=>document.querySelectorAll('code:not([data-f])').forEach(c=>{c.dataset.f=1;c.innerHTML=frac(c.textContent)});
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();
+
+// restore persisted state
+(()=>{
+  const st=loadState();
+  if(typeof st.q==='string')$('q').value=st.q;
+  if(typeof st.q2==='string')$('q2').value=st.q2;
+  draw();parts();
+  if(typeof st.calcIdx==='number'&&K[st.calcIdx])$('sel').value=String(st.calcIdx);
+  form();
+  if(typeof st.tab==='number'&&st.tab>=0&&st.tab<TABS.length)setTab(st.tab,0);
+})();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+<script>
+// component graphs: [title, x label, y label, x0, x1, y0, y1, [[legend, fn]], how to read]
+(()=>{
+const E=Math.exp,S=Math.sin,PI=Math.PI,L=Math.log10;
+const rect=x=>Math.abs(S(PI*x));
+const filt=x=>{let v=rect(x);for(let k=0;k<4;k++){const p=k+.5;if(x>=p)v=Math.max(v,E(-(x-p)/6))}return v};
+const mos=o=>v=>v<o?2*(o*v-v*v/2):o*o;
+const bjt=i=>v=>i*(1-E(-v/.15))*(1+v/100);
+const G={
+Resistor:[['אופיין I–V','V [V]','I [mA]',0,10,0,10,[['1kΩ',v=>v],['2.2kΩ',v=>v/2.2]],'קו ישר: השיפוע הוא 1/R. התנגדות גדולה יותר נותנת קו שטוח יותר.']],
+Capacitor:[['טעינה ופריקה','t/τ','Vc/Vs',0,5,0,1,[['charge',x=>1-E(-x)],['discharge',x=>E(-x)]],'אחרי τ אחד: 63% בטעינה, 37% בפריקה. אחרי 5τ התהליך כמעט הושלם.'],['ריאקטנס, C=100nF','f [kHz]','Xc [kΩ]',1,20,0,1.6,[['Xc',f=>1.59/f]],'Xc יורד כשהתדר עולה, ולכן קבל חוסם DC ומעביר תדרים גבוהים.']],
+Inductor:[['עליית זרם','t/τ','I/Imax',0,5,0,1,[['i(t)',x=>1-E(-x)]],'הזרם לא קופץ. τ=L/R, ואחרי τ הוא ב-63%.'],['ריאקטנס, L=10mH','f [kHz]','XL [kΩ]',0,10,0,.65,[['XL',f=>.0628*f]],'XL עולה ליניארית עם התדר.']],
+Transformer:[['יחס 4:1','t/T','V',0,2,-1,1,[['primary',x=>S(2*PI*x)],['secondary',x=>S(2*PI*x)/4]],'אותו תדר, והמשרעת מוקטנת לפי יחס הליפופים.']],
+Diode:[['אופיין קדמי (Si)','V [V]','I [mA]',0,.8,0,20,[['I(V)',v=>3e-6*(E(v/.049)-1)]],'כמעט אין זרם עד כ-0.6V, ואז עלייה מעריכית.'],['יישור גל מלא וסינון','t/(T/2)','V/Vpk',0,4,0,1.1,[['rectified',rect],['with C',filt]],'הקבל נטען בשיאים ופורק ביניהם. ההפרש הוא ה-ripple.']],
+Zener:[['פריצה הפוכה, Vz=5.1V','Vr [V]','I [mA]',0,6,0,40,[['I',v=>v<5.1?0:(v-5.1)*100]],'מעל Vz הזרם עולה בחדות והמתח כמעט קבוע. השיפוע הוא 1/rz.']],
+LED:[['מתח קדמי לפי צבע','V [V]','I [mA]',0,3.5,0,20,[['red',v=>20*E((v-2)/.09)],['green',v=>20*E((v-2.4)/.09)],['blue',v=>20*E((v-3.1)/.09)]],'שינוי קטן במתח משנה מאוד את הזרם, ולכן חייבים נגד או מקור זרם. הערכים אופייניים.']],
+BJT:[['אופייני מוצא, β=100','Vce [V]','Ic [mA]',0,10,0,4,[['Ib=10µA',bjt(1)],['20µA',bjt(2)],['30µA',bjt(3)]],'ליד Vce=0 רוויה. באזור השטוח (active) הזרם נקבע על ידי Ib.']],
+MOSFET:[['אופייני מוצא, Vth=2V','Vds [V]','Id [A]',0,6,0,10,[['Vgs=3V',mos(1)],['4V',mos(2)],['5V',mos(3)]],'משמאל לברך (Vds&lt;Vgs−Vth) הוא מתנהג כנגד, ומימין כמקור זרם.']],
+JFET:[['אופיין העברה','Vgs [V]','Id [mA]',-4,0,0,10,[['Id',v=>10*(1+v/4)**2]],'ב-Vgs=0 הזרם הוא Idss, וב-Vgs=Vp=−4V הוא אפס.']],
+'Op-amp':[['Bode, GBW=1MHz','log f [Hz]','Gain [dB]',0,6,0,110,[['open loop',x=>100-10*L(1+10**(2*x-2))],['G=100',x=>40-10*L(1+10**(2*x-8))]],'משוב מוריד הגבר ומרחיב רוחב פס: בהגבר 100 הקיטעון ב-10kHz.']],
+Regulator:[['5V, dropout 2V','Vin [V]','Vout [V]',0,12,0,6,[['Vout',v=>Math.min(5,Math.max(0,v-2))]],'רק מעל Vin=7V המוצא יציב.']],
+Crystal:[['עכבה מול תדר (איכותי)','f','log|Z|',-2,5,-2,2,[['|Z|',x=>L(Math.abs(x/(x-2))+.01)]],'מינימום בתהודה הטורית (fs, משמאל) ומקסימום בתהודה המקבילית (fp).']],
+Relay:[['זרם בסליל','t/τ','I/Imax',0,10,0,1,[['coil',x=>x<5?1-E(-x):E(5-x)]],'בכיבוי, ב-t=5τ, הזרם ממשיך דרך ה-flyback diode ודועך בהדרגה.']],
+Fuse:[['זמן-זרם (איכותי)','I/In','log t [s]',1.5,8,-2,2,[['fast',x=>L(1/(x*x-1))],['slow',x=>L(20/(x*x-1))]],'ככל שהזרם גדול יותר, הניתוק מהיר יותר. slow blow סובל זרם התנעה.']],
+Tesla:[['תגובת תהודה','f/f0','Vout (rel.)',.6,1.4,0,40,[['Q=40',x=>1/Math.hypot(1-x*x,x/40)],['Q=10',x=>1/Math.hypot(1-x*x,x/10)]],'Q גבוה נותן שיא חד וגבוה, ולכן הכוונון קריטי.']]};
+// graphs for topics and communication chapters
+const sq=(x,d)=>(x%1)<d?1:0;
+const am=x=>(1+.5*Math.cos(2*PI*x))*Math.cos(2*PI*15*x);
+const T={
+'תורת החשמל':[['העברת הספק מרבית','RL/Rth','P/Pmax',0,5,0,1,[['P',r=>4*r/(1+r)**2]],'ההספק לעומס מרבי כש-RL=Rth, והנצילות אז 50%.']],
+'אלקטרוניקה ספרתית':[['מהפך CMOS','Vin/VDD','Vout/VDD',0,1,0,1,[['VTC',x=>1/(1+E((x-.5)*30))]],'המעבר חד סביב VDD/2, ומשני צדדיו שולי הרעש.']],
+'מערכות ספרתיות':[['T flip-flop','clock periods','level',0,4,0,3,[['CLK',x=>sq(x,.5)*.8+1.8],['Q',x=>(Math.floor(x)%2)*.8+.2]],'Q מתהפך בכל עליית שעון, ולכן תדרו חצי מתדר השעון.']],
+'מיקרו בקרים':[['PWM, D=25%','t/T','V/Vcc',0,4,0,1.2,[['PWM',x=>sq(x,.25)],['average',x=>.25]],'המתח הממוצע הוא D·Vcc.']],
+'מתמטיקה':[['sin ו-cos','x [π]','y',0,4,-1,1,[['sin',x=>S(PI*x)],['cos',x=>Math.cos(PI*x)]],'cos מקדים את sin ב-90°.']],
+'מסננים':[['Bode, סדר ראשון','log(f/fc)','dB',-2,2,-40,0,[['LPF',x=>-10*L(1+100**x)],['HPF',x=>-10*L(1+100**-x)]],'ב-fc ההנחתה 3dB, והשיפוע 20dB לדקדה.']],
+'מתנדים וטיימרים':[['555 astable','t/T','V/Vcc',0,3,0,1.2,[['OUT',x=>sq(x,.67)],['Vc',x=>{const p=x%1;return p<.67?1-2/3*Math.pow(2,-p/.67):2/3*Math.pow(2,-(p-.67)/.33)}]],'הקבל נע בין ⅓Vcc ל-⅔Vcc.']],
+'אנלוגי פוגש דיגיטלי':[['ADC של 3 ביט','Vin/Vref','code',0,1,0,8,[['code',x=>Math.min(7,Math.floor(x*8))]],'כל מדרגה היא LSB אחד.']],
+'אותות מחזוריים':[['גל סינוס','t/T','V/Vp',0,2,-1,1,[['v(t)',x=>S(2*PI*x)],['RMS',x=>.707]],'Vrms הוא כ-0.707 מהשיא.']],
+'אפנון תנופה':[['AM, m=0.5','t/Tm','V/Vc',0,2,-1.5,1.5,[['AM',am],['envelope',x=>1+.5*Math.cos(2*PI*x)]],'המעטפת נושאת את המידע. Vmax=1.5 ו-Vmin=0.5.']],
+'אפנון תדר':[['FM, β=5','t/Tm','V/Vc',0,1,-1.2,1.2,[['FM',x=>Math.cos(2*PI*12*x+5*S(2*PI*x))]],'המשרעת קבועה, והצפיפות משתנה עם אות המידע.']],
+'מקלטים ומעגלי תהודה':[['תהודה מקבילית','f/f0','|Z|/Zmax',.8,1.2,0,1,[['Q=50',x=>1/Math.hypot(1,50*(x-1/x))],['Q=10',x=>1/Math.hypot(1,10*(x-1/x))],['0.707',x=>.707]],'BW נמדד בין חיתוכי 0.707. ככל ש-Q גדול, הברירות טובה יותר.']],
+'DSB':[['DSB','t/Tm','V',0,2,-1,1,[['DSB',x=>Math.cos(2*PI*x)*Math.cos(2*PI*15*x)]],'אין גל נושא, והמופע מתהפך בחציית האפס של המידע.']]};
+// extra detail per component: how to choose;worked example;worth knowing
+const M={
+Resistor:'סדרות E12/E24: בוחרים את הערך התקני הקרוב. metal film מדויק ופחות רועש מ-carbon;12V על 1kΩ: P=144mW, לכן נגד ¼W עם מרווח קטן, ועדיף ½W;מעל כ-70°C ההספק המותר יורד (derating)',
+Capacitor:'C0G יציב לתזמון ולמסננים, X7R ל-decoupling, אלקטרוליטי ל-bulk;100µF עם זרם 100mA למשך 1ms: ΔV=I·t/C=1V;ESR ו-ESL מגבילים את הביצועים בתדר גבוה',
+Inductor:'בודקים Isat, ‏Irms, ‏DCR ו-SRF;10µH עם 5V למשך 2µs: ΔI=V·t/L=1A;מעל SRF הסליל מתנהג כקבל',
+Transformer:'בוחרים לפי VA, מתח משני ותדר;יחס 20:1 ועומס 8Ω נראה בראשוני כ-3.2kΩ;מתח ללא עומס גבוה מהנקוב, בעיקר בשנאים קטנים',
+Diode:'יישור רשת: ‏1N4007. מיתוג מהיר: ‏fast או Schottky;דיודה עם Vf=0.8V בזרם 1A מבזבזת 0.8W;Vf יורד בכ-2mV לכל °C',
+Zener:'בוחרים Vz, הספק ו-rz. סביב 5–6V מקדם הטמפרטורה קטן;rz=10Ω ושינוי זרם של 10mA משנים את המתח ב-100mV;לדיוק משתמשים ב-voltage reference כמו TL431',
+LED:'בוחרים צבע, זרם ועוצמת אור;5V, ‏LED כחול Vf=3V, ‏10mA: ‏R=200Ω;מתח הפוך מותר נמוך, לרוב כ-5V',
+BJT:'בודקים Vceo, ‏Ic, ‏hFE והספק (SOA);ברוויה Vce≈0.2V, ולכן ב-100mA ההספק כ-20mW;קיבול Miller מגביל את רוחב הפס במגבר CE',
+MOSFET:'בוחרים Vds עם מרווח, ‏logic level, ‏Rds(on) ו-Qg;Qg=20nC ב-100kHz דורש זרם gate ממוצע 2mA;ב-gate יש Miller plateau שבו מתרחש רוב המיתוג',
+JFET:'בוחרים לפי Idss, ‏Vp ורעש;Idss=10mA, ‏Vp=−4V, ‏Vgs=−2V: ‏Id=2.5mA;זרם ה-gate זעיר, אך גדל עם הטמפרטורה',
+'Op-amp':'בודקים מתח הזנה, rail-to-rail, ‏GBW, ‏SR ו-Vos;גל 100kHz ב-5Vpk דורש SR של לפחות 3.14V/µs;לכל שבב צמוד קבל 100nF',
+Regulator:'בוחרים dropout, זרם, רעש ו-PSRR;מ-5V ל-3.3V בזרם 0.3A: ‏P=0.51W;PSRR יורד בתדר גבוה',
+Crystal:'בוחרים תדר, CL, סבילות ESR;סבילות 30ppm ב-16MHz היא ±480Hz;עומס יתר (drive level) מזקין את הגביש',
+Relay:'בודקים מתח סליל, זרם מגעים וסוג העומס, SPST או SPDT;סליל 12V, ‏400Ω: ‏30mA ו-0.36W;דיודה מאטה את השחרור, וזנר בטור אליה מזרז',
+Fuse:'בוחרים זרם, מתח, מהירות ו-breaking capacity;עומס 2A: נתיך של כ-2.5A;בטמפרטורה גבוהה הנתיך נשרף בזרם נמוך יותר',
+Tesla:'משני בשכבה אחת מחוט דק מצופה, ראשוני מחוט עבה;הכפלת מספר הליפופים מגדילה את L בערך פי 4;בתדר גבוה הזרם זורם בשפת המוליך (skin effect), וזה מגדיל הפסדים'};
+const COL=['var(--cu)','#d97706','#7c3aed'],DASH=['','7 4','2 3'];
+function plot([t,xl,yl,x0,x1,y0,y1,cs,note]){
+const X=v=>38+(v-x0)/(x1-x0)*250,Y=v=>150-(v-y0)/(y1-y0)*132;
+let o='';
+for(let k=0;k<=4;k++){const xv=x0+(x1-x0)*k/4,yv=y0+(y1-y0)*k/4;
+o+=`<path d="M${X(xv)} 18V150M38 ${Y(yv)}H288" stroke="var(--line)"/><text x="${X(xv)}" y="162" text-anchor="middle">${+xv.toFixed(2)}</text><text x="34" y="${Y(yv)+3}" text-anchor="end">${+yv.toFixed(2)}</text>`}
+cs.forEach(([name,f],i)=>{let d='',pen='M';for(let n=0;n<=200;n++){const x=x0+(x1-x0)*n/200,y=f(x);if(y>=y0-1e-9&&y<=y1*1.001){d+=pen+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen='L'}else pen='M'}
+o+=`<path d="${d}" fill="none" stroke="${COL[i]}" stroke-width="2.5" stroke-dasharray="${DASH[i]}"/>`});
+const leg=cs.map(([n],i)=>`<span style="color:${COL[i]};font-weight:700;margin:0 6px">${['━','╌','┈'][i]} ${n}</span>`).join('');
+return `<figure style="margin:14px 0"><figcaption><strong>${t}</strong></figcaption><svg viewBox="0 0 300 180" style="width:100%;direction:ltr" role="img" aria-label="${t}"><g style="font-size:9px;fill:var(--ink)">${o}<text x="163" y="176" text-anchor="middle">${xl}</text><text x="4" y="10">${yl}</text></g></svg><div dir="ltr" style="text-align:center;font-size:.8rem">${leg}</div><p>${note}</p></figure>`}
+const add=()=>{
+document.querySelectorAll('#plist details:not([data-g]),#list details:not([data-g])').forEach(d=>{d.dataset.g=1;const sum=d.querySelector('summary'),name=sum.textContent,part=d.closest('#plist'),map=part?G:T,up=d.parentElement.closest('details'),k=Object.keys(map).find(k=>name.includes(k)&&!(up&&up.querySelector('summary').textContent.includes(k)));
+if(k)sum.insertAdjacentHTML('afterend','<div>'+map[k].map(plot).join('')+'</div>');
+const m=part&&Object.keys(M).find(k=>name.includes(k));
+if(m)d.insertAdjacentHTML('beforeend','<h3>עוד על הרכיב</h3><ul>'+M[m].split(';').map((t,i)=>`<li><strong>${['בחירה','דוגמה','חשוב לדעת'][i]}:</strong> ${t}</li>`).join('')+'</ul>')})};
+['plist','list'].forEach(i=>new MutationObserver(add).observe(document.getElementById(i),{childList:true,subtree:true}));add();
+})();
 </script>
 </body>
 </html>
