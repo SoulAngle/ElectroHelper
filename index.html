@@ -157,7 +157,7 @@ details code{display:block;direction:ltr;text-align:left;margin:6px 0;padding:8p
 </div>
 
 <section id="eh-tools-v36" class="eh-panel" style="margin:16px 10px 26px">
-  <h3 style="margin-top:0">ארגז כלים מתקדם (v36)</h3>
+  
   <div class="eh-tabs">
     <button type="button" class="eh-btn active" onclick="ehShowTab('kmap',this)">מפת קרנו (עד 4 משתנים)</button>
     <button type="button" class="eh-btn" onclick="ehShowTab('mat',this)">פותר מטריצה (2×2 / 3×3)</button>
@@ -172,6 +172,12 @@ details code{display:block;direction:ltr;text-align:left;margin:6px 0;padding:8p
           <option value="2">2 (A, B)</option>
           <option value="3">3 (A, B, C)</option>
           <option value="4" selected>4 (A, B, C, D)</option>
+        </select>
+      </label>
+      <label>צורה:
+        <select id="km-form" onchange="kmRender()" class="eh-btn" style="padding:4px 8px">
+          <option value="SOP" selected>SOP (סכום מכפלות)</option>
+          <option value="POS">POS (מכפלת סכומים)</option>
         </select>
       </label>
       <button type="button" class="eh-btn" onclick="kmClear()">נקה</button>
@@ -878,7 +884,7 @@ function glRender(){
   list.innerHTML=items.map(g=>`<div class="gloss-item"><div class="gloss-term">${g[0]} <span style="opacity:.7;font-weight:400;font-size:.86em">— ${g[1]}</span></div><div style="font-size:.92em;margin-top:2px">${g[2]}</div></div>`).join('');
 }
 
-// --- 3) KARNAUGH MAP SOLVER (2, 3, 4 vars) ---
+// --- 3) KARNAUGH MAP SOLVER (2, 3, 4 vars, MSB A ... LSB D, SOP & POS) ---
 let kmVals=new Array(16).fill(0);
 const GRP_COLORS=['rgba(56,189,248,.45)','rgba(244,114,182,.45)','rgba(167,139,250,.45)','rgba(251,146,60,.45)','rgba(74,222,128,.45)','rgba(250,204,21,.50)'];
 const VAR_NAMES=['A','B','C','D'];
@@ -901,9 +907,8 @@ function kmToggle(idx){
   kmVals[idx]=kmVals[idx]===0?1:(kmVals[idx]===1?2:0);
   kmRender();
 }
-function popcnt(x){let c=0;while(x){c+=x&1;x>>=1;}return c;}
-function termToStr(mask, val, n){
-  // mask bit=1 means variable is DON'T CARE (eliminated)
+function sopTermToStr(mask, val, n){
+  // mask bit=1 => eliminated. MSB is bit (n-1) -> A, LSB is bit 0 -> last var.
   let s='';
   for(let b=n-1;b>=0;b--){
     if((mask>>b)&1) continue;
@@ -912,27 +917,35 @@ function termToStr(mask, val, n){
   }
   return s||'1';
 }
-function mintermToFull(idx, n){
-  let s='';
+function posMaxtermToStr(mask, val, n){
+  // For POS (grouping 0s): if bit is 0 -> var, if bit is 1 -> var'
+  const parts=[];
   for(let b=n-1;b>=0;b--){
+    if((mask>>b)&1) continue;
     const v=VAR_NAMES[n-1-b];
-    s+=((idx>>b)&1)?v:(v+"'");
+    parts.push(((val>>b)&1)?(v+"'"):v);
   }
-  return s;
+  return parts.length?('('+parts.join(' + ')+')'):'0';
 }
-function kmSolve(n){
+function mintermToFull(idx, n){
+  return VAR_NAMES.slice(0,n).map((v,i)=>((idx>>(n-1-i))&1)?v:(v+"'")).join('');
+}
+function maxtermToFull(idx, n){
+  return '('+VAR_NAMES.slice(0,n).map((v,i)=>((idx>>(n-1-i))&1)?(v+"'"):v).join(' + ')+')';
+}
+function minimizeTarget(n, targetVal, dcVal){
   const maxIdx=1<<n;
-  const ones=[], dcs=[];
+  const targets=[], dcs=[];
   for(let i=0;i<maxIdx;i++){
-    if(kmVals[i]===1) ones.push(i);
-    else if(kmVals[i]===2) dcs.push(i);
+    if(kmVals[i]===targetVal) targets.push(i);
+    else if(kmVals[i]===dcVal) dcs.push(i);
   }
-  if(!ones.length) return {sopFull:'0', minSOP:'0', groups:[]};
-  if(ones.length+dcs.length===maxIdx) return {sopFull:ones.map(i=>mintermToFull(i,n)).join(' + '), minSOP:'1', groups:[{mask:(1<<n)-1,val:0,cells:Array.from({length:maxIdx},(_,i)=>i),label:'1 (כל התאים)'}]};
-
-  // Quine-McCluskey prime implicants
+  if(!targets.length) return {terms:[],groups:[]};
+  if(targets.length+dcs.length===maxIdx){
+    return {terms:[targetVal===1?'1':'0'],groups:[{mask:(1<<n)-1,val:0,cells:Array.from({length:maxIdx},(_,i)=>i),label:'כל המפה'}]};
+  }
   let curr=new Map();
-  [...ones,...dcs].forEach(m=>curr.set(m+':0',{val:m,mask:0,used:false}));
+  [...targets,...dcs].forEach(m=>curr.set(m+':0',{val:m,mask:0,used:false}));
   const primes=[];
   while(curr.size){
     const next=new Map();
@@ -953,65 +966,72 @@ function kmSolve(n){
     arr.forEach(p=>{if(!p.used) primes.push(p);});
     curr=next;
   }
-  // Map primes to covered ones
   const covers=primes.map(p=>{
     const cells=[];
     for(let i=0;i<maxIdx;i++) if((i&~p.mask)===p.val) cells.push(i);
-    return {mask:p.mask,val:p.val,cells,onesCells:cells.filter(c=>kmVals[c]===1)};
-  }).filter(p=>p.onesCells.length>0);
+    return {mask:p.mask,val:p.val,cells,targetCells:cells.filter(c=>kmVals[c]===targetVal)};
+  }).filter(p=>p.targetCells.length>0);
 
-  // Greedy + essential prime implicants cover
-  const uncovered=new Set(ones);
+  const uncovered=new Set(targets);
   const chosen=[];
-  // Essential first
   let progress=true;
   while(progress){
     progress=false;
     for(const m of [...uncovered]){
-      const holders=covers.filter(p=>p.onesCells.includes(m));
+      const holders=covers.filter(p=>p.targetCells.includes(m));
       if(holders.length===1){
         const p=holders[0];
         if(!chosen.includes(p)){
           chosen.push(p);
-          p.onesCells.forEach(c=>uncovered.delete(c));
+          p.targetCells.forEach(c=>uncovered.delete(c));
           progress=true;
         }
       }
     }
   }
-  // Greedy for remaining
   while(uncovered.size){
     let best=null, bestCount=-1, bestSize=-1;
     for(const p of covers){
       if(chosen.includes(p)) continue;
-      const cnt=p.onesCells.filter(c=>uncovered.has(c)).length;
+      const cnt=p.targetCells.filter(c=>uncovered.has(c)).length;
       if(cnt>bestCount || (cnt===bestCount && p.cells.length>bestSize)){
         best=p; bestCount=cnt; bestSize=p.cells.length;
       }
     }
     if(!best) break;
     chosen.push(best);
-    best.onesCells.forEach(c=>uncovered.delete(c));
+    best.targetCells.forEach(c=>uncovered.delete(c));
   }
   const sizeName=k=>k===1?'בודד (1)':k===2?'זוג (2)':k===4?'רביעייה (4)':k===8?'שמינייה (8)':k===16?'קבוצה של 16':`קבוצה (${k})`;
-  const groups=chosen.map(p=>({...p,expr:termToStr(p.mask,p.val,n),sizeLbl:sizeName(p.cells.length)}));
-  return {
-    sopFull:ones.map(i=>mintermToFull(i,n)).join(' + '),
-    minSOP:groups.map(g=>g.expr).join(' + ')||'0',
-    groups
-  };
+  const groups=chosen.map(p=>({
+    ...p,
+    expr:targetVal===1?sopTermToStr(p.mask,p.val,n):posMaxtermToStr(p.mask,p.val,n),
+    sizeLbl:sizeName(p.cells.length)
+  }));
+  return {terms:groups.map(g=>g.expr),groups};
 }
 function kmRender(){
   const n=+document.getElementById('km-vars').value;
+  const formEl=document.getElementById('km-form');
+  const form=formEl?formEl.value:'SOP';
   const rBits=n===4?2:1, cBits=n===2?1:2;
   const rGray=kmGray(rBits), cGray=kmGray(cBits);
-  const rLabel=n===2?'A':(n===3?'A':'AB');
-  const cLabel=n===2?'B':(n===3?'BC':'CD');
-  const res=kmSolve(n);
+  // Rows = MSB (A or AB), Cols = LSB (B or CD)
+  const rLabel=n===2?'A':(n===3?'A':'AB (MSB)');
+  const cLabel=n===2?'B':(n===3?'BC':'CD (LSB)');
 
-  // Map cell -> list of group colors
+  const sopRes=minimizeTarget(n,1,2);
+  const posRes=minimizeTarget(n,0,2);
+  const activeRes=form==='SOP'?sopRes:posRes;
+
+  const ones=[], zeros=[];
+  for(let i=0;i<(1<<n);i++){
+    if(kmVals[i]===1) ones.push(i);
+    else if(kmVals[i]===0) zeros.push(i);
+  }
+
   const cellColors={};
-  res.groups.forEach((g,gi)=>{
+  activeRes.groups.forEach((g,gi)=>{
     const col=GRP_COLORS[gi%GRP_COLORS.length];
     g.cells.forEach(c=>{
       if(!cellColors[c]) cellColors[c]=[];
@@ -1026,6 +1046,7 @@ function kmRender(){
   rGray.forEach(r=>{
     h+=`<tr><th>${bin(r,rBits)}</th>`;
     cGray.forEach(c=>{
+      // MSB in rows (shifted by cBits), LSB in cols
       const idx=(r<<cBits)|c;
       const v=kmVals[idx];
       const cls=v===1?'v1':(v===2?'vx':'v0');
@@ -1039,14 +1060,20 @@ function kmRender(){
   h+=`</tbody></table>`;
   document.getElementById('km-grid').innerHTML=h;
 
-  const gHtml=res.groups.length
-    ? res.groups.map((g,gi)=>`<span class="kmap-grp-badge" style="background:${GRP_COLORS[gi%GRP_COLORS.length]};color:#0f0f12">${g.sizeLbl}: ${g.expr} [${g.cells.join(',')}]</span>`).join(' ')
-    : '<span style="opacity:.7">אין קבוצות (הפעל תאים במפה)</span>';
+  const gHtml=activeRes.groups.length
+    ? activeRes.groups.map((g,gi)=>`<span class="kmap-grp-badge" style="background:${GRP_COLORS[gi%GRP_COLORS.length]};color:#0f0f12">${g.sizeLbl}: ${g.expr} [${g.cells.join(',')}]</span>`).join(' ')
+    : '<span style="opacity:.7">אין קבוצות פעילות לצורה זו</span>';
+
+  const fullSOP=ones.length?ones.map(i=>mintermToFull(i,n)).join(' + '):'0';
+  const fullPOS=zeros.length?zeros.map(i=>maxtermToFull(i,n)).join(' · '):'1';
+  const minExpr=form==='SOP'
+    ?(ones.length?(sopRes.terms.join(' + ')||'0'):'0')
+    :(zeros.length?(posRes.terms.join(' · ')||'1'):'1');
 
   document.getElementById('km-out').innerHTML=
-    `<div><b>פונקציה מלאה (SOP):</b> <span dir="ltr" style="font-family:monospace">${res.sopFull}</span></div>`+
-    `<div style="margin-top:6px"><b>פונקציה מצומצמת:</b> <span dir="ltr" style="font-family:monospace;color:var(--cu);font-weight:700">F = ${res.minSOP}</span></div>`+
-    `<div style="margin-top:8px"><b>קבוצות (${res.groups.length}):</b><br>${gHtml}</div>`;
+    `<div><b>פונקציה מלאה (${form}):</b> <span dir="ltr" style="font-family:monospace">${form==='SOP'?fullSOP:fullPOS}</span></div>`+
+    `<div style="margin-top:6px"><b>פונקציה מצומצמת (${form}):</b> <span dir="ltr" style="font-family:monospace;color:var(--cu);font-weight:700">F = ${minExpr}</span></div>`+
+    `<div style="margin-top:8px"><b>קבוצות ${form==='SOP'?'אחדות (1)':'אפסים (0)'} (${activeRes.groups.length}):</b><br>${gHtml}</div>`;
 }
 
 // Init v36 tools on load
