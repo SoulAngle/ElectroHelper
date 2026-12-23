@@ -86,6 +86,10 @@ td.gate-eq{direction:ltr;font-family:monospace;white-space:nowrap}
 @keyframes flow{to{stroke-dashoffset:-208}}@keyframes blink{50%{opacity:.2}}@keyframes pop{from{opacity:0;transform:translateY(-8px)}}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 nav{grid-template-columns:repeat(3,1fr)!important}
+
+details code{display:block;direction:ltr;text-align:left;margin:6px 0;padding:8px 12px;border-radius:10px;line-height:1.55;font-size:.96em;overflow-x:auto;white-space:nowrap}
+details code .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 4px;padding:0 3px}
+details code .fr>span:first-child{border-bottom:1.5px solid currentColor;padding-bottom:2px;margin-bottom:1px}
 </style>
 </head>
 <body>
@@ -274,39 +278,41 @@ const SUBJ=[
 'int sum(const int *a, int n) {\n  int s = 0;\n  for (int i = 0; i < n; i++)\n    s += a[i];\n  return s;\n}\n\nint x = 5;\nint *p = &x;   /* p holds address of x */\n*p = 7;        /* x is now 7 */\n\n/* 5 / 2 == 2, 5 % 2 == 1 */\n/* = assigns, == compares */',[]]];
 const esc2=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function chapter(i){const c=C[i];return `<details><summary>${c[0]}</summary><div class="en">${c[1]}</div><p>${c[2]}</p>${i===10?GATES_TABLE:''}${c[3].split(';').filter(Boolean).map(f=>`<code>${f}</code>`).join('')}<ul>${X[i][0].split(';').map(p=>`<li>${p}</li>`).join('')}</ul><p><strong>דוגמה:</strong> <bdi>${X[i][1]}</bdi></p><p><strong>טעות נפוצה:</strong> ${X[i][2]}</p><p><strong>טיפ:</strong> ${c[4]}</p></details>`}
+
+const uniqDetails=arr=>{const seen=new Set();return arr.filter(x=>{if(!x)return false;const m=x.match(/<summary>(.*?)<\/summary>/);const k=m?m[1].trim():x;if(seen.has(k))return false;seen.add(k);return true;});};
 function draw(){
   const s=$('q').value.trim().toLowerCase();
   const has=t=>t.toLowerCase().includes(s);
   const items=SUBJ.map((u,n)=>{
     if(u[0]==='מערכות תקשורת'){
       const own=!s||has(u[0]+' '+u[1]);
-      const inner=COMMS.map((c,i)=>own||has(c.join(' '))?commsChapter(c,i):'').join('');
+      const inner=uniqDetails(COMMS.map((c,i)=>own||has(c.join(' '))?commsChapter(c,i):'')).join('');
       return inner?`<details><summary><b>${n+1}</b>${u[0]}</summary><div class="en">${u[1]}</div>${inner}</details>`:'';
     }
     if(u[0]==='מתמטיקה'){
       const own=!s||has([u[0],u[1],u[2],u[3].join(' '),u[4]].join(' '));
-      const inner=MATH.map((c,i)=>own||has(c.join(' '))?mathChapter(c,i):'').join('');
+      const inner=uniqDetails(MATH.map((c,i)=>own||has(c.join(' '))?mathChapter(c,i):'')).join('');
       if(!own&&!inner)return '';
       return `<details><summary><b>${n+1}</b>${u[0]}</summary><div class="en">${u[1]}</div><p>${u[2]}</p>${u[3].map(f=>`<code>${f}</code>`).join('')}${inner}</details>`;
     }
     if(u[0]==='תורת החשמל'){
       const own=!s||has([u[0],u[1],u[2],u[3].join(' '),u[4]].join(' '));
       const ids=u[5].filter(i=>own||has(C[i].join(' ')+X[i].join(' ')));
-      const inner=CIRCUIT_THEORY.map((c,i)=>own||has(c.join(' '))?circuitChapter(c,i):'').join('');
+      const inner=uniqDetails(CIRCUIT_THEORY.map((c,i)=>own||has(c.join(' '))?circuitChapter(c,i):'')).join('');
       if(!own&&!ids.length&&!inner)return '';
-      return `<details><summary><b>${n+1}</b>${u[0]}</summary><div class="en">${u[1]}</div><p>${u[2]}</p>${u[3].map(f=>`<code>${f}</code>`).join('')}${u[4]?`<pre dir="ltr" style="text-align:left;overflow-x:auto">${esc2(u[4])}</pre>`:''}${ids.map(chapter).join('')}${inner}</details>`;
+      return `<details><summary><b>${n+1}</b>${u[0]}</summary><div class="en">${u[1]}</div><p>${u[2]}</p>${u[3].map(f=>`<code>${f}</code>`).join('')}${u[4]?`<pre dir="ltr" style="text-align:left;overflow-x:auto">${esc2(u[4])}</pre>`:''}${uniqDetails(ids.map(chapter)).join('')}${inner}</details>`;
     }
     if(u[0]==='מערכות ספרתיות'){
       const own=!s||has([u[0],u[1],u[2],u[3].join(' '),u[4]].join(' '));
       const ids=u[5].filter(i=>own||has(C[i].join(' ')+X[i].join(' ')+(i===10?GATES_TABLE:'')));
-      const inner=DIGITAL.map((c,i)=>own||has(c.join(' '))?digitalChapter(c,i):'').join('');
+      const inner=uniqDetails(DIGITAL.map((c,i)=>own||has(c.join(' '))?digitalChapter(c,i):'')).join('');
       if(!own&&!ids.length&&!inner)return '';
-      return `<details><summary><b>${n+1}</b>${u[0]}</summary><div class="en">${u[1]}</div><p>${u[2]}</p>${u[3].map(f=>`<code>${f}</code>`).join('')}${u[4]?`<pre dir="ltr" style="text-align:left;overflow-x:auto">${esc2(u[4])}</pre>`:''}${ids.map(chapter).join('')}${inner}</details>`;
+      return `<details><summary><b>${n+1}</b>${u[0]}</summary><div class="en">${u[1]}</div><p>${u[2]}</p>${u[3].map(f=>`<code>${f}</code>`).join('')}${u[4]?`<pre dir="ltr" style="text-align:left;overflow-x:auto">${esc2(u[4])}</pre>`:''}${uniqDetails(ids.map(chapter)).join('')}${inner}</details>`;
     }
     const own=!s||has([u[0],u[1],u[2],u[3].join(' '),u[4]].join(' '));
     const ids=u[5].filter(i=>own||has(C[i].join(' ')+X[i].join(' ')+(i===10?GATES_TABLE:'')));
     if(!own&&!ids.length)return '';
-    return `<details><summary><b>${n+1}</b>${u[0]}</summary><div class="en">${u[1]}</div><p>${u[2]}</p>${u[3].map(f=>`<code>${f}</code>`).join('')}${u[4]?`<pre dir="ltr" style="text-align:left;overflow-x:auto">${esc2(u[4])}</pre>`:''}${ids.map(chapter).join('')}</details>`;
+    return `<details><summary><b>${n+1}</b>${u[0]}</summary><div class="en">${u[1]}</div><p>${u[2]}</p>${u[3].map(f=>`<code>${f}</code>`).join('')}${u[4]?`<pre dir="ltr" style="text-align:left;overflow-x:auto">${esc2(u[4])}</pre>`:''}${uniqDetails(ids.map(chapter)).join('')}</details>`;
   }).filter(Boolean);
   $('q-count').textContent=`${items.length} / ${SUBJ.length} מקצועות`;
   $('list').innerHTML=items.join('')||'<p>לא נמצא נושא. נסה מונח אחר, למשל op-amp.</p>';
@@ -492,10 +498,11 @@ P.push(['סליל טסלה Tesla coil','שנאי תהודה עם ליבת אוו
 const U=['R pull-up 4.7k–10k לכניסות ו-I²C;shunt של 0.1Ω: ב-1A נופלים 100mV;gate resistor של 100–470Ω ל-MOSFET','decoupling: \u200f100nF צמוד לכל IC;bulk של 10–1000µF בכניסת ההזנה;debounce: \u200f10k + 100nF (τ=1ms)','buck/boost בתדר 100kHz–2MHz;מסנן LC להזנה;ferrite bead לדיכוי EMI','ספק ליניארי מהרשת;flyback בספקים ממותגים;בידוד אותות ו-gate drive','1N4148: אותות מהירים;1N5819 Schottky: הגנת קוטביות ו-buck;1N4007: יישור 50Hz','clamp של 3.3V לכניסת ADC;הגנת gate מפני Vgs גבוה;ייחוס מתח זול','חיווי מצב;PWM לעמעום מעל 200Hz למניעת הבהוב;IR LED לשלט רחוק','2N2222/BC547: מיתוג עומסים קטנים;differential pair בכניסת מגברים;current mirror','IRLZ44N: מנוע או LED strip מבקר;H-bridge לשינוי כיוון מנוע;high-side load switch','קדם-מגבר למיקרופון;current source פשוט (gate ל-source);mute ו-sample and hold','MCP6002: חיישנים ב-3.3V/5V;TL072: אודיו עם ±12V;LM358: בקרה כללית','AMS1117-3.3 להזנת מיקרו-בקר;LM317 לספק מתכוונן;LDO שקט לאחר buck','16MHz ל-Arduino;32.768kHz ל-RTC;8MHz ל-STM32 עם PLL','מיתוג מאוורר או משאבה;ניתוק בין מתח נמוך למתח גבוה;בחירת מעגל NO/NC ל-fail-safe','נתיך בכניסת סוללה;polyfuse ביציאת USB;הגנת ראשוני שנאי'];
 U.push('הדלקת נורות ללא מגע להדגמה;עקרון התהודה שמשמש גם בטעינה אלחוטית;בעבר: משדרי רדיו');
 P.forEach((p,i)=>p[9]=U[i]);
+const COMP_NOTE={'נגד Resistor': ' התנהגות פיזיקלית: חומר בעל מוליכות מוגבלת (פחם, מתכת או סרט דק) שממיר אנרגיה חשמלית לחום באופן לינארי בקירוב. אינו תלוי בקוטביות, אך בערכים גבוהים או בתדרים גבוהים קיבול טפילי והשראות מובילים הופכים משמעותיים.', 'קבל Capacitor': ' התנהגות פיזיקלית: שני מוליכים המופרדים בדיאלקטריק. חוסם זרם ישר (DC) במצב יציב ומעביר שינויי מתח (AC). בקבלים אלקטרוליטיים יש קוטביות מחייבת; בקבלים קרמיים מסוג X7R הקיבול יורד משמעותית ככל שעולה מתח ה-DC.', 'סליל Inductor': ' התנהגות פיזיקלית: ליפוף מוליך סביב ליבת אוויר או פריט האוגר אנרגיה בשדה מגנטי ומתנגד לשינוי פתאומי בזרם. במדידה מעשית קיימת התנגדות ליפוף (DCR) ורוויית ליבה בזרם גבוה.', 'שנאי Transformer': ' התנהגות פיזיקלית: צימוד מגנטי בין שני ליפופים או יותר על ליבה משותפת. מספק בידוד גלווני והתאמת מתחים ב-AC בלבד; חיבור ל-DC קבוע גורם לזרם גבוה המוגבל רק בהתנגדות הליפוף.', 'דיודה Diode': ' התנהגות פיזיקלית: צומת P-N חד-כווני הדורש מפל סף (כ-0.6–0.7V בסיליקון, נמוך יותר בשוטקי) כדי להוליך משמעותית. בזרם הפוך קיימת זליגה קטנה ופריצה במתח גבוה.', 'זנר Zener': ' התנהגות פיזיקלית: דיודה המתוכננת לפעול באזור הפריצה ההפוכה המבוקרת (Vz) כדי לשמור על מתח כמעט קבוע, בתנאי שיש נגד טורי המגביל את הזרם.', 'LED': ' התנהגות פיזיקלית: דיודה פולטת אור שבה מפל המתח הקדמי (Vf) תלוי בצבע/חומר (למשל ~1.8–2.2V באדום, ~3V בכחול/לבן). רגישה לזרם יתר ולמתח הפוך.', 'BJT': ' התנהגות פיזיקלית: התקן מבוקר-זרם (NPN/PNP) בעל שלוש שכבות. באזור הפעיל זרם בסיס קטן שולט בזרם קולקטור גדול; ברוויה מפל Vce(sat) נמוך (כ-0.1–0.3V), אך קיימת אגירת מטען שמאטה כיבוי.', 'MOSFET': ' התנהגות פיזיקלית: התקן מבוקר-מתח בעל שער מבודד (Gate) כמעט ללא זרם DC. במצב מוליך מתנהג כנגד אוהמי קטן Rds(on), אך קיבולי השער דורשים דחף זרם מהיר במיתוג תדר גבוה.', 'JFET': ' התנהגות פיזיקלית: טרנזיסטור שדה בצומת (Normally-On) המוליך ב-Vgs=0 ונחנק ככל שמתח השער שלילי יותר (ביחס ל-Source).', 'מגבר שרת Op-amp': ' התנהגות פיזיקלית: מגבר דיפרנציאלי בעל הגבר פתוח עצום, עכבת כניסה גבוהה מאוד ועכבת מוצא נמוכה. במשוב שלילי שואף להשוות את מתחי הכניסות בתחום הלינארי.', 'מייצב Regulator': ' התנהגות פיזיקלית: מעגל משוב מובנה השומר על מתח מוצא יציב למרות שינויי עומס או כניסה. מייצב ליניארי מפזר את ההפרש (Vin−Vout)·I כחום, בעוד ממיר ממותג משיג נצילות גבוהה.', 'גביש Crystal': ' התנהגות פיזיקלית: רכיב פיאזו-אלקטרי בעל גורם איכות (Q) גבוה מאוד, המספק תדר תהודה יציב בהרבה ממעגל RC או LC פשוט.', 'ממסר Relay': ' התנהגות פיזיקלית: מתג אלקטרו-מכני המבודד לחלוטין בין מעגל הפיקוד למעגל המיתוג. איטי יותר ממתג מוליך-למחצה ודורש דיודת פריקה (flyback) ב-DC.', 'נתיך Fuse': ' התנהגות פיזיקלית: רכיב הגנה חד-פעמי המנתק מעגל באמצעות התכה תרמית בזרם יתר. מגן על חיווט ומונע שריפה, אך אינו מחליף הגנות מהירות לרכיבים רגישים.', 'סליל טסלה Tesla coil': ' התנהגות פיזיקלית: שנאי תהודה דו-מעגלי (ראשוני ומשני) המעביר אנרגיה בתדר גבוה ליצירת מתחים גבוהים מאוד ושדות אלקטרומגנטיים. דורש זהירות גבוהה מקרינת RF וממתח גבוה.'};
 function parts(){
   const s=$('q2').value.trim().toLowerCase();
   const f=(t,v)=>`<p><strong>${t}</strong></p>`+v.split(';').map(x=>`<code>${x}</code>`).join('');
-  const items=P.filter(p=>!s||p.join(' ').toLowerCase().includes(s)).map(p=>`<details><summary>${p[0]}</summary><p>${p[1]}</p>${f('DC',p[2])}${f('AC',p[3])}<p><strong>פרמטרים ב-datasheet:</strong> <bdi>${p[4]}</bdi></p><p><strong>שימושים:</strong> ${p[5]}</p><h3>מעגלים וערכים טיפוסיים</h3><ul>${p[9].split(';').map(x=>`<li>${x}</li>`).join('')}</ul><p><strong>בדיקה:</strong> ${p[6]}</p><p><strong>טעות נפוצה:</strong> ${p[7]}</p>${p[8]?deep(p[8]):''}</details>`);
+  const items=P.filter(p=>!s||p.join(' ').toLowerCase().includes(s)).map(p=>`<details><summary>${p[0]}</summary><p>${p[1]}${COMP_NOTE[p[0]]||''}</p>${f('DC',p[2])}${f('AC',p[3])}<p><strong>פרמטרים ב-datasheet:</strong> <bdi>${p[4]}</bdi></p><p><strong>שימושים:</strong> ${p[5]}</p><h3>מעגלים וערכים טיפוסיים</h3><ul>${p[9].split(';').map(x=>`<li>${x}</li>`).join('')}</ul><p><strong>בדיקה:</strong> ${p[6]}</p><p><strong>טעות נפוצה:</strong> ${p[7]}</p>${p[8]?deep(p[8]):''}</details>`);
   $('q2-count').textContent=`${items.length} / ${P.length} רכיבים`;
   $('plist').innerHTML=items.join('')||'<p>לא נמצא רכיב. נסה למשל MOSFET.</p>';
 }
