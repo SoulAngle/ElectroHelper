@@ -250,37 +250,37 @@ const C=[
 ["מיקרו-בקרים","Microcontrollers","GPIO, timers, PWM, ADC, פסיקות, חיבור חיישנים ופיתוח firmware.","Vavg = D·Vcc;f(PWM) = fclk/(N·256)","קבל 100nF צמוד לכל פין הזנה."]];
 
 const GATES_TABLE = `<div class="table-wrap" style="overflow-x:auto;margin:10px 0">
-<table class="gates-table" style="width:100%;border-collapse:collapse;text-align:center;font-size:.94em">
+<table class="gates-table" style="width:100%;border-collapse:collapse;text-align:center;font-size:.92em">
 <thead>
   <tr>
     <th style="padding:8px 6px;text-align:right">שער</th>
     <th style="padding:8px 6px">משוואה</th>
-    <th style="padding:8px 6px">כלל קצר</th>
-    <th style="padding:8px 6px">0,0</th>
-    <th style="padding:8px 6px">0,1</th>
-    <th style="padding:8px 6px">1,0</th>
-    <th style="padding:8px 6px">1,1</th>
+    <th style="padding:8px 6px">A=0, B=0</th>
+    <th style="padding:8px 6px">A=0, B=1</th>
+    <th style="padding:8px 6px">A=1, B=0</th>
+    <th style="padding:8px 6px">A=1, B=1</th>
   </tr>
 </thead>
 <tbody>
   <tr>
     <td class="gate-name" style="text-align:right;font-weight:700">BUFFER</td>
     <td class="gate-eq" dir="ltr">Y = A</td>
-    <td style="text-align:right">מעתיק כניסה A</td>
-    <td colspan="2" class="v0">0 (A=0)</td>
-    <td colspan="2" class="v1">1 (A=1)</td>
+    <td class="v0">0</td>
+    <td class="v0">0</td>
+    <td class="v1">1</td>
+    <td class="v1">1</td>
   </tr>
   <tr>
     <td class="gate-name" style="text-align:right;font-weight:700">NOT</td>
     <td class="gate-eq" dir="ltr">Y = <span class="ov">A</span></td>
-    <td style="text-align:right">הופך את A</td>
-    <td colspan="2" class="v1">1 (A=0)</td>
-    <td colspan="2" class="v0">0 (A=1)</td>
+    <td class="v1">1</td>
+    <td class="v1">1</td>
+    <td class="v0">0</td>
+    <td class="v0">0</td>
   </tr>
   <tr>
     <td class="gate-name" style="text-align:right;font-weight:700">AND</td>
     <td class="gate-eq" dir="ltr">Y = A·B</td>
-    <td style="text-align:right">1 רק אם שניהם 1</td>
     <td class="v0">0</td>
     <td class="v0">0</td>
     <td class="v0">0</td>
@@ -289,7 +289,6 @@ const GATES_TABLE = `<div class="table-wrap" style="overflow-x:auto;margin:10px 
   <tr>
     <td class="gate-name" style="text-align:right;font-weight:700">NAND</td>
     <td class="gate-eq" dir="ltr">Y = <span class="ov">A·B</span></td>
-    <td style="text-align:right">0 רק אם שניהם 1</td>
     <td class="v1">1</td>
     <td class="v1">1</td>
     <td class="v1">1</td>
@@ -298,7 +297,6 @@ const GATES_TABLE = `<div class="table-wrap" style="overflow-x:auto;margin:10px 
   <tr>
     <td class="gate-name" style="text-align:right;font-weight:700">OR</td>
     <td class="gate-eq" dir="ltr">Y = A+B</td>
-    <td style="text-align:right">1 אם לפחות אחד 1</td>
     <td class="v0">0</td>
     <td class="v1">1</td>
     <td class="v1">1</td>
@@ -307,7 +305,6 @@ const GATES_TABLE = `<div class="table-wrap" style="overflow-x:auto;margin:10px 
   <tr>
     <td class="gate-name" style="text-align:right;font-weight:700">NOR</td>
     <td class="gate-eq" dir="ltr">Y = <span class="ov">A+B</span></td>
-    <td style="text-align:right">1 רק אם שניהם 0</td>
     <td class="v1">1</td>
     <td class="v0">0</td>
     <td class="v0">0</td>
@@ -316,7 +313,6 @@ const GATES_TABLE = `<div class="table-wrap" style="overflow-x:auto;margin:10px 
   <tr>
     <td class="gate-name" style="text-align:right;font-weight:700">XOR</td>
     <td class="gate-eq" dir="ltr">Y = A⊕B</td>
-    <td style="text-align:right">1 כשהכניסות שונות</td>
     <td class="v0">0</td>
     <td class="v1">1</td>
     <td class="v1">1</td>
@@ -325,7 +321,6 @@ const GATES_TABLE = `<div class="table-wrap" style="overflow-x:auto;margin:10px 
   <tr>
     <td class="gate-name" style="text-align:right;font-weight:700">XNOR</td>
     <td class="gate-eq" dir="ltr">Y = <span class="ov">A⊕B</span></td>
-    <td style="text-align:right">1 כשהכניסות שוות</td>
     <td class="v1">1</td>
     <td class="v0">0</td>
     <td class="v0">0</td>
@@ -333,7 +328,6 @@ const GATES_TABLE = `<div class="table-wrap" style="overflow-x:auto;margin:10px 
   </tr>
 </tbody>
 </table>
-<p style="font-size:.82em;opacity:.8;margin:6px 2px 0">סדר הכניסות בעמודות: <span dir="ltr">(A, B)</span> · <span class="v1" style="padding:1px 6px;border-radius:6px">1 = אמת / HIGH</span> · <span class="v0" style="padding:1px 6px;border-radius:6px">0 = שקר / LOW</span></p>
 </div>`;
 
 const X=[
