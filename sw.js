@@ -1,5 +1,5 @@
-const CACHE = 'elab-v25';
-const FILES = ['./', 'index.html', 'manifest.json', 'icon-v4-192.png', 'icon-v4-512.png'];
+const CACHE = 'elab-v26';
+const FILES = ['./', 'index.html', 'manifest.json', 'icon-v4-192.png', 'icon-v4-512.png', 'circuit_theory_update.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
