@@ -1009,6 +1009,77 @@ function minimizeTarget(n, targetVal, dcVal){
   return {terms:groups.map(g=>g.expr),groups};
 }
 
+
+function detectXorXnor(n, minTerms, form, kmVals){
+  const vars = ['A','B','C','D'].slice(0, n);
+  const maxIdx = 1 << n;
+  const target = form === 'SOP' ? 1 : 0;
+
+  // 1) Check full parity function (A ⊕ B ⊕ ... or XNOR)
+  let hasTarget = false, allOdd = true, allEven = true;
+  for(let i = 0; i < maxIdx; i++){
+    if(kmVals[i] === 2) continue; // don't care
+    const isOne = kmVals[i] === 1;
+    let p = 0;
+    for(let b = 0; b < n; b++) p ^= ((i >> b) & 1);
+    if(isOne !== (p === 1)) allOdd = false;
+    if(isOne !== (p === 0)) allEven = false;
+    if(kmVals[i] === target) hasTarget = true;
+  }
+  if(hasTarget && n >= 2){
+    if(allOdd) return vars.join(' ⊕ ');
+    if(allEven) return '(' + vars.join(' ⊕ ') + ")'  /  " + vars.join(' ⊙ ');
+  }
+
+  // 2) Pairwise XOR / XNOR factoring on minimized SOP terms:
+  //    e.g. A'B + AB' -> A ⊕ B,  A'B' + AB -> A ⊙ B,  and common-factor forms like C(A'B + AB') -> C(A ⊕ B)
+  if(form === 'SOP' && minTerms && minTerms.length >= 2){
+    const parseTerm = t => {
+      const m = {};
+      const re = /([A-D])('?)/g;
+      let match;
+      while((match = re.exec(t)) !== null) m[match[1]] = match[2] === "'" ? 0 : 1;
+      return m;
+    };
+    const sameMap = (a, b) => {
+      const ka = Object.keys(a).sort().join(''), kb = Object.keys(b).sort().join('');
+      return ka === kb;
+    };
+    const fmtMap = m => Object.keys(m).sort().map(k => m[k] ? k : k + "'").join('');
+
+    const parsed = minTerms.map(t => ({ raw: t, map: parseTerm(t), used: false }));
+    const out = [];
+    for(let i = 0; i < parsed.length; i++){
+      if(parsed[i].used) continue;
+      let merged = false;
+      for(let j = i + 1; j < parsed.length; j++){
+        if(parsed[j].used || !sameMap(parsed[i].map, parsed[j].map)) continue;
+        const keys = Object.keys(parsed[i].map).sort();
+        const diff = keys.filter(k => parsed[i].map[k] !== parsed[j].map[k]);
+        if(diff.length === 2){
+          const [v1, v2] = diff;
+          const common = {};
+          keys.forEach(k => { if(!diff.includes(k)) common[k] = parsed[i].map[k]; });
+          const cStr = fmtMap(common);
+          const isXor = parsed[i].map[v1] !== parsed[i].map[v2];
+          const pairExpr = isXor ? `(${v1} ⊕ ${v2})` : `(${v1} ⊙ ${v2})`;
+          out.push(cStr ? `${cStr}·${pairExpr}` : pairExpr);
+          parsed[i].used = parsed[j].used = true;
+          merged = true;
+          break;
+        }
+      }
+      if(!merged){
+        out.push(parsed[i].raw);
+        parsed[i].used = true;
+      }
+    }
+    const res = out.join(' + ');
+    if(res.includes('⊕') || res.includes('⊙')) return res;
+  }
+  return '';
+}
+
 function toOverbar(expr){
   if(!expr) return expr;
   // Convert parenthesized overbars like (A·B)' or (A+B)' or (A⊕B)'
@@ -1083,6 +1154,7 @@ function kmRender(){
 
   const fullSOP=ones.length?ones.map(i=>mintermToFull(i,n)).join(' + '):'0';
   const fullPOS=zeros.length?zeros.map(i=>maxtermToFull(i,n)).join(' · '):'1';
+  const xorExpr=detectXorXnor(n, form==='SOP'?sopRes.terms:posRes.terms, form, kmVals);
   const minExpr=form==='SOP'
     ?(ones.length?(sopRes.terms.join(' + ')||'0'):'0')
     :(zeros.length?(posRes.terms.join(' · ')||'1'):'1');
@@ -1095,6 +1167,7 @@ function kmRender(){
     `<div style="background:rgba(250,204,21,.10);border:1px solid var(--cu);border-radius:10px;padding:10px 12px;margin-bottom:8px;text-align:center">`+
       `<div style="font-size:.78em;opacity:.8;margin-bottom:4px">פונקציה מצומצמת (${form})</div>`+
       `<div dir="ltr" style="font-family:monospace;font-size:1.15em;font-weight:700;color:var(--cu)">F = ${toOverbar(minExpr)}</div>`+
+      (xorExpr ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)"><span style="font-size:.76em;opacity:.8">עם XOR / XNOR: </span><span dir="ltr" style="font-family:monospace;font-size:1.05em;font-weight:700;color:#4ade80">F = ${toOverbar(xorExpr)}</span></div>` : '')+
     `</div>`+
     `<div style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px">`+
       `<div style="font-size:.78em;opacity:.75;margin-bottom:3px">קבוצות (${activeRes.groups.length})</div>`+
