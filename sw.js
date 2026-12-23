@@ -1,5 +1,5 @@
-const CACHE = 'elab-v26';
-const FILES = ['./', 'index.html', 'manifest.json', 'icon-v4-192.png', 'icon-v4-512.png', 'circuit_theory_update.js'];
+const CACHE = 'elab-v27';
+const FILES = ['./', 'index.html', 'manifest.json', 'icon-v4-192.png', 'icon-v4-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -13,7 +13,6 @@ self.addEventListener('activate', e => {
   );
 });
 
-// network first, so updates arrive; cache when offline
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;

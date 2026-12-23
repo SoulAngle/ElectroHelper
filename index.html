@@ -222,7 +222,7 @@ const CIRCUIT_THEORY=[
 "R_TH = U_ab,0 / I_sc = E_TH / I_N;I_N = E_TH / R_TH;תנאי להספק מרבי: R_L = R_TH;P_L,max = E_TH² / (4 · R_TH) = (I_N² · R_TH) / 4;שני ערכי R_L בעלי הספק זהה מקיימים P(R_L1) = P(R_L2)",
 "מקור מתח מנוטרל = קצר; מקור זרם מנוטרל = נתק.;במעגלים עם מפסקים (כמו אביב תשפ״ה מצבים 1–4): במצב פתוח מחשבים U_AB, במצב קצר I_AB, ומהם R_TH.;בשאלת הערך הנוסף של R_L (אביב תשפ״ג/תרגיל נורטון): פתור משוואה ריבועית עבור R_L."],
 ["מפגש 13: המרת כוכב–משולש ומשולש–כוכב (Δ ↔ Y)","Star–Delta (Δ ↔ Y) Transformation",
-"פשטות מעגלי גשר ורשתות שלא ניתנות לפישוט בטור/מקביל בלבד (כולל פישוט מעגל 42V עם מפסק S).",
+"פישוט מעגלי גשר ורשתות שלא ניתנות לפישוט בטור/מקביל בלבד (כולל פישוט מעגל 42V עם מפסק S).",
 "Y → Δ: R_ab = (R_a·R_b + R_b·R_c + R_c·R_a) / R_c;Δ → Y: R_a = (R_ab · R_ac) / (R_ab + R_bc + R_ca);מקרה סימטרי: R_Δ = 3·R_Y , R_Y = R_Δ / 3",
 "זכור את הכלל המהיר: מ-Y ל-Δ מכפילים ב-3 (במעגל סימטרי), ומ-Δ ל-Y מחלקים ב-3.;ב-Δ → Y, כל זרוע של הכוכב שווה למכפלת שתי הצלעות הסמוכות חלקי סכום שלוש הצלעות."]];
 
@@ -291,9 +291,10 @@ function draw(){
     }
     if(u[0]==='תורת החשמל'){
       const own=!s||has([u[0],u[1],u[2],u[3].join(' '),u[4]].join(' '));
+      const ids=u[5].filter(i=>own||has(C[i].join(' ')+X[i].join(' ')));
       const inner=CIRCUIT_THEORY.map((c,i)=>own||has(c.join(' '))?circuitChapter(c,i):'').join('');
-      if(!own&&!inner)return '';
-      return `<details><summary><b>${n+1}</b>${u[0]}</summary><div class="en">${u[1]}</div><p>${u[2]}</p>${u[3].map(f=>`<code>${f}</code>`).join('')}${inner}</details>`;
+      if(!own&&!ids.length&&!inner)return '';
+      return `<details><summary><b>${n+1}</b>${u[0]}</summary><div class="en">${u[1]}</div><p>${u[2]}</p>${u[3].map(f=>`<code>${f}</code>`).join('')}${u[4]?`<pre dir="ltr" style="text-align:left;overflow-x:auto">${esc2(u[4])}</pre>`:''}${ids.map(chapter).join('')}${inner}</details>`;
     }
     if(u[0]==='מערכות ספרתיות'){
       const own=!s||has([u[0],u[1],u[2],u[3].join(' '),u[4]].join(' '));
@@ -334,10 +335,10 @@ const K=[
 ["פריס: שני מגברים",[["G1 (dB)",10],["NF1 (dB)",3],["NF2 (dB)",5]],(g,a,b)=>{const f=x=>10**(x/10);return 'NF = '+(10*Math.log10(f(a)+(f(b)-1)/f(g))).toFixed(3)+' dB'},false],
 ["תדר מתנד ותדר ראי",[["fRF",600,"Hz","k"],["fIF",455,"Hz","k"]],(r,i)=>'fLO = '+fmt(r+i,'Hz')+' | fIM = '+fmt(r+2*i,'Hz'),true],
 ["RC לגלאי מעטפת",[["fc",500,"Hz","k"],["fm",2.5,"Hz","k"],["m (<1)",0.4]],(c,f,m)=>{if(m>=1)return 'm חייב להיות קטן מ-1';const a=1/c,b=1/(2*f*Math.log((1+m)/(1-m)));return 'τmin = '+fmt(a,'s')+' | τmax = '+fmt(b,'s')+' | τopt = '+fmt(Math.sqrt(a*b),'s')},true],
-['המרת משולש לכוכב (Δ → Y)',[['R_ab',300,'Ω'],['R_bc',300,'Ω'],['R_ca',300,'Ω']],(ab,bc,ca)=>{const s=ab+bc+ca;return 'Ra = '+fmt(ab*ca/s,'Ω')+' | Rb = '+fmt(ab*bc/s,'Ω')+' | Rc = '+fmt(bc*ca/s,'Ω')}],
-['המרת כוכב למשולש (Y → Δ)',[['Ra',100,'Ω'],['Rb',100,'Ω'],['Rc',100,'Ω']],(a,b,c)=>{const p=a*b+b*c+c*a;return 'Rab = '+fmt(p/c,'Ω')+' | Rbc = '+fmt(p/a,'Ω')+' | Rca = '+fmt(p/b,'Ω')}],
-['הספק מרבי בתבנין (RL = RTH)',[['E_TH',12,'V'],['R_TH',4,'Ω']],(e,r)=>'RL = '+fmt(r,'Ω')+' | I_max = '+fmt(e/(2*r),'A')+' | P_max = '+fmt((e*e)/(4*r),'W')}],
-['פותר מערכת 2×2 (צמתים/חוגים)',[['a1',0.25,''],['b1',-0.1,''],['c1',2,''],['a2',-0.1,''],['b2',0.0875,''],['c2',5,'']],(a1,b1,c1,a2,b2,c2)=>{const d=a1*b2-b1*a2;if(Math.abs(d)<1e-12)return 'דטרמיננטה Δ = 0 (אין פתרון יחיד)';const x=(c1*b2-b1*c2)/d,y=(a1*c2-c1*a2)/d;return 'x1 = '+x.toFixed(4)+' | x2 = '+y.toFixed(4)+' (Δ = '+d.toFixed(4)+')'},false]];
+["המרת משולש לכוכב (Δ → Y)",[["R_ab",300,"Ω",""],["R_bc",300,"Ω",""],["R_ca",300,"Ω",""]],(ab,bc,ca)=>{const s=ab+bc+ca;return 'Ra = '+fmt(ab*ca/s,'Ω')+' | Rb = '+fmt(ab*bc/s,'Ω')+' | Rc = '+fmt(bc*ca/s,'Ω')},true],
+["המרת כוכב למשולש (Y → Δ)",[["Ra",100,"Ω",""],["Rb",100,"Ω",""],["Rc",100,"Ω",""]],(a,b,c)=>{const p=a*b+b*c+c*a;return 'Rab = '+fmt(p/c,'Ω')+' | Rbc = '+fmt(p/a,'Ω')+' | Rca = '+fmt(p/b,'Ω')},true],
+["הספק מרבי בתבנין (RL = RTH)",[["E_TH",12,"V",""],["R_TH",4,"Ω",""]],(e,r)=>'RL = '+fmt(r,'Ω')+' | I_max = '+fmt(e/(2*r),'A')+' | P_max = '+fmt((e*e)/(4*r),'W'),true],
+["פותר מערכת 2×2 (צמתים/חוגים)",[["a1",0.25],["b1",-0.1],["c1",2],["a2",-0.1],["b2",0.0875],["c2",5]],(a1,b1,c1,a2,b2,c2)=>{const d=a1*b2-b1*a2;if(Math.abs(d)<1e-12)return 'דטרמיננטה Δ = 0 (אין פתרון יחיד)';const x=(c1*b2-b1*c2)/d,y=(a1*c2-c1*a2)/d;return 'x1 = '+x.toFixed(4)+' | x2 = '+y.toFixed(4)+' (Δ = '+d.toFixed(4)+')'},false]];
 $('sel').innerHTML=K.map((k,i)=>`<option value="${i}">${k[0]}</option>`).join('');
 function run(){
   const calc=K[$('sel').value];
