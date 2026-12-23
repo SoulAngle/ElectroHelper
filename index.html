@@ -1116,10 +1116,6 @@ function kmRender(){
   const formEl=document.getElementById('km-form');
   const form=formEl?formEl.value:'SOP';
 
-  // Match notebook diagram orientation:
-  // n=4: cols = AB (00,01,11,10), rows = CD (00,01,11,10)
-  // n=3: cols = AB (00,01,11,10), rows = C  (0,1)
-  // n=2: cols = A  (0,1),          rows = B  (0,1)
   const cBits=n===2?1:2;
   const rBits=n===4?2:1;
   const cGray=kmGray(cBits), rGray=kmGray(rBits);
@@ -1160,30 +1156,48 @@ function kmRender(){
   rGray.forEach(r=>{
     h+=`<tr><th>${bin(r,rBits)}</th>`;
     cGray.forEach(c=>{
-      // AB is top (MSB), C/CD is left (LSB)
       const idx=(c<<rBits)|r;
       const v=kmVals[idx];
       const cls=v===1?'v1':(v===2?'vx':'v0');
       const disp=v===2?'X':v;
       const cols=cellColors[idx]||[];
-      const hasSel = kmSelectedGroup !== null && activeRes.groups[kmSelet gHtml = '<span style="opacity:.65;font-size:.9em">אין קבוצות פעילות</span>';
+      const selGroup = (kmSelectedGroup !== null && activeRes.groups[kmSelectedGroup]) ? activeRes.groups[kmSelectedGroup] : null;
+      const isInSel = selGroup ? selGroup.cells.includes(idx) : false;
+      const stateCls = selGroup ? (isInSel ? ' grp-focus' : ' grp-dim') : '';
+      let bg='';
+      if(cols.length===1) bg=`background:${cols[0]};`;
+      else if(cols.length>1) bg=`background:linear-gradient(135deg,${cols[0]} 50%,${cols[1]} 50%);`;
+      h+=`<td class="cell ${cls}${stateCls}" style="${bg}" onclick="kmToggle(${idx})" title="m${idx}"><span class="kmap-idx">${idx}</span>${disp}</td>`;
+    });
+    h+=`</tr>`;
+  });
+  h+=`</tbody></table>`;
+  document.getElementById('km-grid').innerHTML=h;
+
+  const fullSOP=ones.length?ones.map(i=>mintermToFull(i,n)).join(' + '):'0';
+  const fullPOS=zeros.length?zeros.map(i=>maxtermToFull(i,n)).join(' · '):'1';
+  const minExpr=activeRes.terms.length?activeRes.terms.join(form==='SOP'?' + ':' · '):(form==='SOP'?'0':'1');
+  const xorExpr=detectXorXnor(n,sopRes.terms,form,kmVals);
+
+  let gHtml='<span style="opacity:.65;font-size:.9em">אין קבוצות פעילות</span>';
   if(activeRes.groups.length){
-    if(kmSelectedGroup !== null && kmSelectedGroup >= activeRes.groups.length) kmSelectedGroup = null;
-    const btns = activeRes.groups.map((g, gi) => {
-      const st = kmSelectedGroup === null ? '' : (kmSelectedGroup === gi ? ' active' : ' dimmed');
-      const col = GRP_COLORS[gi % GRP_COLORS.length];
+    if(kmSelectedGroup!==null && kmSelectedGroup>=activeRes.groups.length) kmSelectedGroup=null;
+    const btns=activeRes.groups.map((g,gi)=>{
+      const st=kmSelectedGroup===null?'':(kmSelectedGroup===gi?' active':' dimmed');
+      const col=GRP_COLORS[gi%GRP_COLORS.length];
       return `<button type="button" class="kmap-grp-badge${st}" data-grp="${gi}" onclick="kmSelectGroup(${gi})" style="background:${col};color:#0f0f12">${g.sizeLbl}: ${toOverbar(g.expr)}</button>`;
     });
-    if(kmSelectedGroup !== null){
+    if(kmSelectedGroup!==null){
       btns.push(`<button type="button" class="eh-btn" style="padding:2px 8px;font-size:.78em;margin-right:4px" onclick="kmSelectGroup(kmSelectedGroup)">הצג הכל</button>`);
     }
-    gHtml = btns.join(' ');
+    gHtml=btns.join(' ');
   }
+
   document.getElementById('km-out').innerHTML=
     `<div style="background:rgba(250,204,21,.10);border:1px solid var(--cu);border-radius:10px;padding:10px 12px;margin-bottom:8px;text-align:center">`+
       `<div style="font-size:.78em;opacity:.8;margin-bottom:4px">פונקציה מצומצמת (${form})</div>`+
       `<div dir="ltr" style="font-family:monospace;font-size:1.15em;font-weight:700;color:var(--cu)">F = ${toOverbar(minExpr)}</div>`+
-      (xorExpr ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)"><span style="font-size:.76em;opacity:.8">עם XOR / XNOR: </span><span dir="ltr" style="font-family:monospace;font-size:1.05em;font-weight:700;color:#4ade80">F = ${toOverbar(xorExpr)}</span></div>` : '')+
+      (xorExpr?`<div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)"><span style="font-size:.76em;opacity:.8">עם XOR / XNOR: </span><span dir="ltr" style="font-family:monospace;font-size:1.05em;font-weight:700;color:#4ade80">F = ${toOverbar(xorExpr)}</span></div>`:'')+
     `</div>`+
     `<div style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px">`+
       `<div style="font-size:.78em;opacity:.75;margin-bottom:3px">קבוצות (${activeRes.groups.length})</div>`+
