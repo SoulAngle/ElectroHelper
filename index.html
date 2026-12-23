@@ -121,6 +121,13 @@ details code{display:block;direction:ltr;text-align:left;margin:6px 0;padding:8p
 .kmap-grp-badge{display:inline-block;padding:2px 8px;border-radius:8px;margin:3px 4px 3px 0;font-size:.85em;font-weight:700;direction:ltr}
 
 .ov,.bar{display:inline-block;border-top:1.6px solid currentColor;padding-top:1px;line-height:1.05}
+
+.kmap-grp-badge{cursor:pointer;border:2px solid transparent;transition:transform .12s,box-shadow .12s,opacity .15s}
+.kmap-grp-badge:hover{transform:translateY(-1px)}
+.kmap-grp-badge.active{border-color:#fff;box-shadow:0 0 0 2px var(--cu),0 0 12px rgba(250,204,21,.55);transform:scale(1.04)}
+.kmap-grp-badge.dimmed{opacity:.38}
+.kmap-tbl td.cell.grp-focus{outline:2.5px solid #fff;outline-offset:-2px;z-index:2;filter:brightness(1.18)}
+.kmap-tbl td.cell.grp-dim{opacity:.32}
 </style>
 </head>
 <body>
@@ -886,18 +893,19 @@ function glRender(){
 
 // --- 3) KARNAUGH MAP SOLVER (2, 3, 4 vars,  A ...  D, SOP & POS) ---
 let kmVals=new Array(16).fill(0);
+let kmSelectedGroup=null;
 const GRP_COLORS=['rgba(56,189,248,.45)','rgba(244,114,182,.45)','rgba(167,139,250,.45)','rgba(251,146,60,.45)','rgba(74,222,128,.45)','rgba(250,204,21,.50)'];
 const VAR_NAMES=['A','B','C','D'];
 
 function kmGray(bits){return bits===1?[0,1]:[0,1,3,2];}
-function kmBuild(){
+function kmBuild(){kmSelectedGroup=null;
   const n=+document.getElementById('km-vars').value;
   const maxIdx=1<<n;
   for(let i=maxIdx;i<16;i++) kmVals[i]=0;
   kmRender();
 }
-function kmClear(){kmVals.fill(0);kmRender();}
-function kmPreset(){
+function kmClear(){kmVals.fill(0);kmSelectedGroup=null;kmRender();}
+function kmPreset(){kmSelectedGroup=null;
   document.getElementById('km-vars').value='3';
   kmVals.fill(0);
   [0,1,2,4].forEach(i=>kmVals[i]=1);
@@ -1091,6 +1099,10 @@ function toOverbar(expr){
   return s;
 }
 
+function kmSelectGroup(gi){
+  kmSelectedGroup = (kmSelectedGroup === gi) ? null : gi;
+  kmRender();
+}
 function kmRender(){
   const n=+document.getElementById('km-vars').value;
   const formEl=document.getElementById('km-form');
@@ -1146,8 +1158,18 @@ function kmRender(){
       const cls=v===1?'v1':(v===2?'vx':'v0');
       const disp=v===2?'X':v;
       const cols=cellColors[idx]||[];
-      const style=cols.length?`box-shadow:${cols.map((col,i)=>`inset 0 0 0 ${(i+1)*3}px ${col}`).join(',')}`:'';
-      h+=`<td class="cell ${cls}" style="${style}" onclick="kmToggle(${idx})"><span class="kmap-idx">${idx}</span>${disp}</td>`;
+      const hasSel = kmSelectedGroup !== null && activeRes.groups[kmSeconst gHtml=activeRes.groups.length
+    ? (kmSelectedGroup!==null && kmSelectedGroup>=activeRes.groups.length && (kmSelectedGroup=null),
+       activeRes.groups.map((g,gi)=>{
+         const st = kmSelectedGroup===null ? '' : (kmSelectedGroup===gi ? ' active' : ' dimmed');
+         return `<button type="button" class="kmap-grp-badge${st}" onclick="kmSelectGroup(${gi})" style="background:${GRP_COLORS[gi%GRP_COLORS.length]};color:#0f0f12">${g.sizeLbl}: ${toOverbar(g.expr)}</button>`;
+       }).join(' ') + (kmSelectedGroup!==null ? `<button type="button" class="eh-btn" style="padding:2px 8px;font-size:.78em;margin-right:4px" onclick="kmSelectGroup(kmSelectedGroup)">הצג הכל</button>` : ''))
+    : '<span style="opacity:.65;font-size:.9em">אין קבוצות פעילות</span>';up % GRP_COLORS.length] : null;
+      const style=cols.length
+        ? `box-shadow:${hasSel ? (inSel ? `inset 0 0 0 4px ${selColor}, 0 0 10px ${selColor}` : `inset 0 0 0 2px ${cols[0]}`) : cols.map((col,i)=>`inset 0 0 0 ${(i+1)*3}px ${col}`).join(',')}`
+        : '';
+      const focusCls = hasSel ? (inSel ? ' grp-focus' : ' grp-dim') : '';
+      h+=`<td class="cell ${cls}${focusCls}" style="${style}" onclick="kmToggle(${idx})"><span class="kmap-idx">${idx}</span>${disp}</td>`;
     });
     h+=`</tr>`;
   });
