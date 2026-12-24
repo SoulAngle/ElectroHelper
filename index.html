@@ -120,7 +120,7 @@ details code{display:block;direction:ltr;text-align:left;margin:6px 0;padding:8p
 .kmap-idx{position:absolute;top:2px;left:4px;font-size:.64em;opacity:.65;font-weight:400}
 .kmap-grp-badge{display:inline-block;padding:2px 8px;border-radius:8px;margin:3px 4px 3px 0;font-size:.85em;font-weight:700;direction:ltr}
 
-.ov,.bar{display:inline-block;border-top:1.6px solid currentColor;padding-top:1px;line-height:1.05}
+.ov,.bar{margin:0 1.5px;display:inline-block;border-top:1.6px solid currentColor;padding-top:1px;line-height:1.05}
 
 .kmap-grp-badge{cursor:pointer;border:2px solid transparent;transition:transform .12s,box-shadow .12s,opacity .15s}
 .kmap-grp-badge:hover{transform:translateY(-1px)}
@@ -1429,7 +1429,7 @@ function ddecRender(){
     const isDc = dcs.has(i);
     const outPin = isLow ? `Y${i}'` : `Y${i}`;
     const pinLevel = isLow ? (isOne ? '0' : '1') : (isOne ? '1' : '0');
-    const tag = isOne ? (mode === 'decoder' ? 'מחובר לשער (Σ)' : 'פעיל (D)') : (isDc ? 'X (Don't Care)' : 'לא פעיל');
+    const tag = isOne ? (mode === 'decoder' ? 'מחובר לשער (Σ)' : 'פעיל (D)') : (isDc ? 'X (Don\'t Care)' : 'לא פעיל');
     const hi = isOne;
     rows.push(
       `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-radius:7px;` +
