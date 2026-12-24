@@ -1254,8 +1254,8 @@ function kmRender(){
     gHtml=btns.join(' ');
   }
 
-  muxRender();
-  ddecRender();
+  try{muxRender();}catch(e){console.warn('muxRender:',e);}
+  try{ddecRender();}catch(e){console.warn('ddecRender:',e);}
   document.getElementById('km-out').innerHTML=
     `<div style="background:rgba(250,204,21,.10);border:1px solid var(--cu);border-radius:10px;padding:10px 12px;margin-bottom:8px;text-align:center">`+
       `<div style="font-size:.78em;opacity:.8;margin-bottom:4px">פונקציה מצומצמת (${form})</div>`+
@@ -1327,11 +1327,11 @@ function muxRender(){
   } else if(mode === '8to1'){
     muxCount = 8;
     selVars = ['A','B','C'].slice(0, Math.min(3, n));
-    note = n === 4 ? 'למימוש 4 משתנים ב־8→1: מחברים A,B,C ל־S2,S1,S0 ומהמשתנה D מכניסים 0, 1, D או D'.' : 'כל מינטרם m0..m7 מחובר ישירות ל־D0..D7.';
+    note = n === 4 ? "למימוש 4 משתנים ב־8→1: מחברים A,B,C ל־S2,S1,S0 ומהמשתנה D מכניסים 0, 1, D או D'." : 'כל מינטרם m0..m7 מחובר ישירות ל־D0..D7.';
   } else {
     muxCount = 4;
     selVars = ['A','B'];
-    note = n === 3 ? 'מחברים A,B ל־S1,S0 ומהמשתנה C מכניסים לכל כניסה 0, 1, C או C'.' : 'בחירת 4→1 (S1,S0 = A,B).';
+    note = n === 3 ? "מחברים A,B ל־S1,S0 ומהמשתנה C מכניסים לכל כניסה 0, 1, C או C'." : 'בחירת 4→1 (S1,S0 = A,B).';
   }
 
   const selBits = mode === '16to1' ? 4 : (mode === '8to1' ? 3 : 2);
