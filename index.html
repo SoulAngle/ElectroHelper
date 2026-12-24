@@ -1173,6 +1173,7 @@ function kmSelectGroup(gi){
   kmRender();
 }
 function kmRender(){
+  try{
   const n=+document.getElementById('km-vars').value;
   const formEl=document.getElementById('km-form');
   const form=formEl?formEl.value:'SOP';
@@ -1270,6 +1271,11 @@ function kmRender(){
       `<div style="font-size:.78em;opacity:.75;margin-bottom:3px">פונקציה מלאה (${form})</div>`+
       `<div dir="ltr" style="font-family:monospace;font-size:.88em;line-height:1.5;word-break:break-word">${toOverbar(form==='SOP'?fullSOP:fullPOS)}</div>`+
     `</div>`;
+  }catch(err){
+    console.error('kmRender error:', err);
+    const g=document.getElementById('km-grid');
+    if(g) g.innerHTML='<div style="color:#f87171;padding:8px;border:1px solid #f87171;border-radius:8px;font-family:monospace;font-size:.82em">kmRender error: '+(err&&err.message||err)+'</div>';
+  }
 }
 
 
@@ -1470,9 +1476,21 @@ function ddecRender(){
     `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px">${rows.join('')}</div>`;
 }
 
-// Init v36 tools on load
-document.addEventListener('DOMContentLoaded',()=>{mtBuild();glRender();kmBuild();});
-if(document.readyState!=='loading'){mtBuild();glRender();kmBuild();}
+// Init v36 tools on load (safe init so one tool error never blocks K-map)
+function _ehInitV36(){
+  try{if(typeof mtBuild==='function') mtBuild();}catch(e){console.warn('mtBuild:',e);}
+  try{if(typeof glRender==='function') glRender();}catch(e){console.warn('glRender:',e);}
+  try{
+    if(typeof kmBuild==='function') kmBuild();
+    else if(typeof kmRender==='function') kmRender();
+  }catch(e){
+    console.error('kmInit:',e);
+    const g=document.getElementById('km-grid');
+    if(g) g.innerHTML='<div style="color:#f87171;padding:8px;border:1px solid #f87171;border-radius:8px;font-family:monospace;font-size:.82em">K-map error: '+(e&&e.message||e)+'</div>';
+  }
+}
+document.addEventListener('DOMContentLoaded',_ehInitV36);
+if(document.readyState!=='loading'){_ehInitV36();}
 </script>
 
 </body>
