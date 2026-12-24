@@ -201,6 +201,46 @@ details code{display:block;direction:ltr;text-align:left;margin:6px 0;padding:8p
     <p style="font-size:.82em;opacity:.7;margin:0 0 8px">לחיצה על תא מחליפה: 0 ← 1 ← X</p>
     <div id="km-grid" class="kmap-wrap"></div>
     <div id="km-out" style="margin-top:12px"></div>
+
+    <!-- MUX REALIZATION -->
+    <div id="eh-mux-box" style="margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px">
+      <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px">
+        <strong style="color:var(--cu);font-size:.95em">מימוש פונקציה במרבב (MUX)</strong>
+        <select id="mux-type" onchange="muxRender()" class="eh-btn" style="padding:5px 9px;font-size:.85em">
+          <option value="auto" selected>אוטומטי (לפי מספר משתנים)</option>
+          <option value="16to1">16→1 (S3,S2,S1,S0 = A,B,C,D)</option>
+          <option value="8to1">8→1 (S2,S1,S0 = A,B,C)</option>
+          <option value="4to1">4→1 (S1,S0 = A,B + משתנה C)</option>
+        </select>
+      </div>
+      <div id="mux-out"></div>
+    </div>
+
+    <!-- DEMUX & DECODER REALIZATION -->
+    <div id="eh-demux-dec-box" style="margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px">
+      <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px">
+        <strong style="color:var(--cu);font-size:.95em">מפלג (DEMUX) / מפענח (Decoder)</strong>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <select id="ddec-mode" onchange="ddecRender()" class="eh-btn" style="padding:5px 9px;font-size:.85em">
+            <option value="decoder" selected>מפענח (Decoder)</option>
+            <option value="demux">מפלג (DEMUX)</option>
+          </select>
+          <select id="ddec-size" onchange="ddecRender()" class="eh-btn" style="padding:5px 9px;font-size:.85em">
+            <option value="auto" selected>אוטומטי (לפי משתנים)</option>
+            <option value="2to4">2→4 (4 מוצאים)</option>
+            <option value="3to8">3→8 (8 מוצאים)</option>
+            <option value="4to16">4→16 (16 מוצאים)</option>
+          </select>
+          <select id="ddec-active" onchange="ddecRender()" class="eh-btn" style="padding:5px 9px;font-size:.85em">
+            <option value="high" selected>פעיל בגבוה (Active-High)</option>
+            <option value="low">פעיל בנמוך (Active-Low)</option>
+          </select>
+        </div>
+      </div>
+      <div id="ddec-out"></div>
+    </div>
+
+
   </div>
 
   <!-- MATRIX SOLVER -->
@@ -1031,10 +1071,9 @@ function detectXorXnor(n, minTerms, form, kmVals){
   const maxIdx = 1 << n;
   const target = form === 'SOP' ? 1 : 0;
 
-  // 1) Check full parity function (A ⊕ B ⊕ ... or XNOR)
   let hasTarget = false, allOdd = true, allEven = true;
   for(let i = 0; i < maxIdx; i++){
-    if(kmVals[i] === 2) continue; // don't care
+    if(kmVals[i] === 2) continue;
     const isOne = kmVals[i] === 1;
     let p = 0;
     for(let b = 0; b < n; b++) p ^= ((i >> b) & 1);
@@ -1044,11 +1083,39 @@ function detectXorXnor(n, minTerms, form, kmVals){
   }
   if(hasTarget && n >= 2){
     if(allOdd) return vars.join(' ⊕ ');
-    if(allEven) return '(' + vars.join(' ⊕ ') + ")'  /  " + vars.join(' ⊙ ');
+    if(allEven) return "(" + vars.join(' ⊕ ') + ")'";
   }
 
-  // 2) Pairwise XOR / XNOR factoring on minimized SOP terms:
-  //    e.g. A'B + AB' -> A ⊕ B,  A'B' + AB -> A ⊙ B,  and common-factor forms like C(A'B + AB') -> C(A ⊕ B)
+  // Check 3-var C ⊕ (A' + B) or C ⊕ (A'·B') pattern from K-map truth table
+  if(n === 3){
+    const evalExpr = (fn, idx) => {
+      const A = (idx >> 2) & 1, B = (idx >> 1) & 1, C = idx & 1;
+      return fn(A, B, C) ? 1 : 0;
+    };
+    const matches = fn => {
+      let any1 = false;
+      for(let i = 0; i < 8; i++){
+        if(kmVals[i] === 2) continue;
+        const v = evalExpr(fn, i);
+        if(v !== kmVals[i]) return false;
+        if(v === 1) any1 = true;
+      }
+      return any1;
+    };
+    const cands = [
+      ["C ⊕ (A' + B)", (A,B,C) => C ^ ((!A || B) ? 1 : 0)],
+      ["C ⊕ (A + B')", (A,B,C) => C ^ ((A || !B) ? 1 : 0)],
+      ["C ⊕ (A' + B')", (A,B,C) => C ^ ((!A || !B) ? 1 : 0)],
+      ["C ⊕ (A + B)", (A,B,C) => C ^ ((A || B) ? 1 : 0)],
+      ["C ⊕ (A·B)", (A,B,C) => C ^ ((A && B) ? 1 : 0)],
+      ["C ⊕ (A'·B')", (A,B,C) => C ^ ((!A && !B) ? 1 : 0)],
+      ["(C ⊕ (A' + B))'", (A,B,C) => 1 ^ (C ^ ((!A || B) ? 1 : 0))],
+    ];
+    for(const [label, fn] of cands){
+      if(matches(fn)) return label;
+    }
+  }
+
   if(form === 'SOP' && minTerms && minTerms.length >= 2){
     const parseTerm = t => {
       const m = {};
@@ -1057,12 +1124,8 @@ function detectXorXnor(n, minTerms, form, kmVals){
       while((match = re.exec(t)) !== null) m[match[1]] = match[2] === "'" ? 0 : 1;
       return m;
     };
-    const sameMap = (a, b) => {
-      const ka = Object.keys(a).sort().join(''), kb = Object.keys(b).sort().join('');
-      return ka === kb;
-    };
+    const sameMap = (a, b) => Object.keys(a).sort().join('') === Object.keys(b).sort().join('');
     const fmtMap = m => Object.keys(m).sort().map(k => m[k] ? k : k + "'").join('');
-
     const parsed = minTerms.map(t => ({ raw: t, map: parseTerm(t), used: false }));
     const out = [];
     for(let i = 0; i < parsed.length; i++){
@@ -1085,10 +1148,7 @@ function detectXorXnor(n, minTerms, form, kmVals){
           break;
         }
       }
-      if(!merged){
-        out.push(parsed[i].raw);
-        parsed[i].used = true;
-      }
+      if(!merged){ out.push(parsed[i].raw); parsed[i].used = true; }
     }
     const res = out.join(' + ');
     if(res.includes('⊕') || res.includes('⊙')) return res;
@@ -1098,10 +1158,11 @@ function detectXorXnor(n, minTerms, form, kmVals){
 
 function toOverbar(expr){
   if(!expr) return expr;
-  // Convert parenthesized overbars like (A·B)' or (A+B)' or (A⊕B)'
-  let s = expr.replace(/\(([^()]+)\)'/g, '<span class="ov">$1</span>');
-  // Convert multi-letter/single-letter primed tokens like AB', A', B', C', D'
-  s = s.replace(/([A-Za-z0-9]+)'/g, '<span class="ov">$1</span>');
+  let s = String(expr);
+  // Parenthesized overbars like (A·B)' or (A+B)' or (A⊕B)'
+  s = s.replace(/\(([^()]+)\)'/g, '<span class="ov">$1</span>');
+  // Each individual negated variable A', B', C', D'
+  s = s.replace(/([A-D])'/g, '<span class="ov">$1</span>');
   return s;
 }
 
@@ -1193,6 +1254,8 @@ function kmRender(){
     gHtml=btns.join(' ');
   }
 
+  muxRender();
+  ddecRender();
   document.getElementById('km-out').innerHTML=
     `<div style="background:rgba(250,204,21,.10);border:1px solid var(--cu);border-radius:10px;padding:10px 12px;margin-bottom:8px;text-align:center">`+
       `<div style="font-size:.78em;opacity:.8;margin-bottom:4px">פונקציה מצומצמת (${form})</div>`+
@@ -1207,6 +1270,204 @@ function kmRender(){
       `<div style="font-size:.78em;opacity:.75;margin-bottom:3px">פונקציה מלאה (${form})</div>`+
       `<div dir="ltr" style="font-family:monospace;font-size:.88em;line-height:1.5;word-break:break-word">${toOverbar(form==='SOP'?fullSOP:fullPOS)}</div>`+
     `</div>`;
+}
+
+
+function muxInputExpr(n, selBits, selVal, idxBase){
+  const maxIdx = 1 << n;
+  const remBits = n - selBits;
+  if(remBits <= 0){
+    const v = kmVals[idxBase] ?? 0;
+    return v === 2 ? 'X (Don\'t Care)' : String(v);
+  }
+  if(remBits === 1){
+    // Remaining variable is the last bit (e.g. C for 4->1 with A,B)
+    const remVar = VAR_NAMES[n - 1];
+    const v0 = kmVals[(selVal << 1) | 0];
+    const v1 = kmVals[(selVal << 1) | 1];
+    const is0 = v => v === 0 || v === 2;
+    const is1 = v => v === 1 || v === 2;
+    if(v0 === 0 && v1 === 0) return '0';
+    if(v0 === 1 && v1 === 1) return '1';
+    if(v0 === 2 && v1 === 2) return 'X';
+    if(v0 === 0 && v1 === 1) return remVar;
+    if(v0 === 1 && v1 === 0) return remVar + "'";
+    if(is0(v0) && is0(v1)) return '0 (עם X)';
+    if(is1(v0) && is1(v1)) return '1 (עם X)';
+    if(v0 === 2 && v1 === 1) return remVar + ' (עם X)';
+    if(v0 === 2 && v1 === 0) return remVar + "' (עם X)";
+    if(v0 === 1 && v1 === 2) return remVar + "' (עם X)";
+    if(v0 === 0 && v1 === 2) return remVar + ' (עם X)';
+    return `${remVar}'=${v0}, ${remVar}=${v1}`;
+  }
+  const idxs = [];
+  for(let r = 0; r < (1 << remBits); r++){
+    const idx = (selVal << remBits) | r;
+    if(idx < maxIdx) idxs.push(idx);
+  }
+  const vals = idxs.map(i => kmVals[i] === 2 ? 'X' : String(kmVals[i]));
+  return vals.join(',');
+}
+
+function muxRender(){
+  const box = document.getElementById('mux-out');
+  if(!box) return;
+  const n = +document.getElementById('km-vars').value;
+  const selEl = document.getElementById('mux-type');
+  let mode = selEl ? selEl.value : 'auto';
+  if(mode === 'auto'){
+    mode = n === 4 ? '16to1' : (n === 3 ? '8to1' : '4to1');
+  }
+
+  let muxCount = 0, selVars = [], note = '';
+  if(mode === '16to1'){
+    muxCount = 16;
+    selVars = ['A','B','C','D'].slice(0, Math.min(4, n));
+    note = n < 4 ? 'הפונקציה כרגע ב־' + n + ' משתנים (המשתנים החסרים מאופסים).' : 'כל מינטרם m0..m15 מחובר ישירות ל־D0..D15.';
+  } else if(mode === '8to1'){
+    muxCount = 8;
+    selVars = ['A','B','C'].slice(0, Math.min(3, n));
+    note = n === 4 ? 'למימוש 4 משתנים ב־8→1: מחברים A,B,C ל־S2,S1,S0 ומהמשתנה D מכניסים 0, 1, D או D'.' : 'כל מינטרם m0..m7 מחובר ישירות ל־D0..D7.';
+  } else {
+    muxCount = 4;
+    selVars = ['A','B'];
+    note = n === 3 ? 'מחברים A,B ל־S1,S0 ומהמשתנה C מכניסים לכל כניסה 0, 1, C או C'.' : 'בחירת 4→1 (S1,S0 = A,B).';
+  }
+
+  const selBits = mode === '16to1' ? 4 : (mode === '8to1' ? 3 : 2);
+  const rows = [];
+  for(let i = 0; i < muxCount; i++){
+    let expr = '0';
+    if(mode === '16to1'){
+      const v = i < (1<<n) ? kmVals[i] : 0;
+      expr = v === 2 ? 'X' : String(v);
+    } else if(mode === '8to1'){
+      if(n <= 3){
+        const v = i < (1<<n) ? kmVals[i] : 0;
+        expr = v === 2 ? 'X' : String(v);
+      } else {
+        const v0 = kmVals[(i<<1)|0], v1 = kmVals[(i<<1)|1];
+        if(v0===0&&v1===0) expr='0';
+        else if(v0===1&&v1===1) expr='1';
+        else if(v0===2&&v1===2) expr='X';
+        else if(v0===0&&v1===1) expr="D'";
+        else if(v0===1&&v1===0) expr="D";
+        else expr=`D'=${v0===2?'X':v0}, D=${v1===2?'X':v1}`;
+      }
+    } else {
+      if(n === 2){
+        const v = kmVals[i] ?? 0;
+        expr = v === 2 ? 'X' : String(v);
+      } else if(n === 3){
+        expr = muxInputExpr(3, 2, i, i<<1);
+      } else {
+        const idxs = [0,1,2,3].map(k=>(i<<2)|k);
+        expr = idxs.map(k=>kmVals[k]===2?'X':kmVals[k]).join(',');
+      }
+    }
+    const code = i.toString(2).padStart(selBits, '0');
+    const isOne = expr === '1' || expr.includes('C') || expr.includes('D');
+    rows.push(`<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-radius:7px;background:${isOne?'rgba(34,197,94,.12)':'rgba(255,255,255,.03)'};border:1px solid var(--line);font-size:.86em" dir="ltr"><span><b>D${i}</b> <span style="opacity:.65">(${code})</span></span><span style="font-family:monospace;font-weight:700;color:${isOne?'#4ade80':'var(--ink)'}">${toOverbar(expr)}</span></div>`);
+  }
+
+  // Compact SVG block diagram
+  const hSvg = Math.max(150, muxCount * 14 + 40);
+  const svg = `<svg viewBox="0 0 320 ${hSvg}" style="width:100%;max-height:220px;direction:ltr;display:block;margin:8px 0;background:rgba(0,0,0,.18);border-radius:10px;border:1px solid var(--line)">`+
+    `<polygon points="105,16 215,44 215,${hSvg-44} 105,${hSvg-16}" fill="rgba(250,204,21,.12)" stroke="#facc15" stroke-width="2"/>`+
+    `<text x="160" y="${hSvg/2-6}" text-anchor="middle" fill="#facc15" font-size="14" font-weight="700">MUX ${muxCount}→1</text>`+
+    `<text x="160" y="${hSvg/2+14}" text-anchor="middle" fill="#fef9c3" font-size="10">S: ${selVars.join(',')}</text>`+
+    `<line x1="215" y1="${hSvg/2}" x2="292" y2="${hSvg/2}" stroke="#4ade80" stroke-width="2.5"/>`+
+    `<text x="298" y="${hSvg/2+4}" fill="#4ade80" font-size="12" font-weight="700">F</text>`+
+    `<line x1="20" y1="${hSvg/2}" x2="105" y2="${hSvg/2}" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="4 3"/>`+
+    `<text x="18" y="${hSvg/2-8}" fill="#fef9c3" font-size="10">D0..D${muxCount-1}</text>`+
+    `</svg>`;
+
+  box.innerHTML = `${svg}<div style="font-size:.8em;opacity:.78;margin-bottom:6px">${note}</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px">${rows.join('')}</div>`;
+}
+
+
+function ddecRender(){
+  const box = document.getElementById('ddec-out');
+  if(!box) return;
+  const n = +document.getElementById('km-vars').value;
+  const mode = (document.getElementById('ddec-mode')||{}).value || 'decoder';
+  let size = (document.getElementById('ddec-size')||{}).value || 'auto';
+  const active = (document.getElementById('ddec-active')||{}).value || 'high';
+  const isLow = active === 'low';
+
+  if(size === 'auto'){
+    size = n >= 4 ? '4to16' : (n === 3 ? '3to8' : '2to4');
+  }
+  const bits = size === '4to16' ? 4 : (size === '3to8' ? 3 : 2);
+  const outCount = 1 << bits;
+  const selVars = ['A','B','C','D'].slice(0, bits);
+
+  const maxIdx = 1 << n;
+  const ones = new Set(), dcs = new Set();
+  for(let i = 0; i < Math.min(maxIdx, outCount); i++){
+    if(kmVals[i] === 1) ones.add(i);
+    else if(kmVals[i] === 2) dcs.add(i);
+  }
+
+  const gateName = mode === 'decoder'
+    ? (isLow ? 'NAND (Active-Low)' : 'OR (Active-High)')
+    : (isLow ? 'NOR / מחובר ל־D (Active-Low)' : 'OR מחובר ל־D (Active-High)');
+
+  const activeLevel = isLow ? '0' : '1';
+  const idleLevel = isLow ? '1' : '0';
+
+  const rows = [];
+  for(let i = 0; i < outCount; i++){
+    const code = i.toString(2).padStart(bits, '0');
+    const isOne = ones.has(i);
+    const isDc = dcs.has(i);
+    const outPin = isLow ? `Y${i}'` : `Y${i}`;
+    const pinLevel = isLow ? (isOne ? '0' : '1') : (isOne ? '1' : '0');
+    const tag = isOne ? (mode === 'decoder' ? 'מחובר לשער (Σ)' : 'פעיל (D)') : (isDc ? 'X (Don't Care)' : 'לא פעיל');
+    const hi = isOne;
+    rows.push(
+      `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-radius:7px;` +
+      `background:${hi?'rgba(34,197,94,.14)':(isDc?'rgba(250,204,21,.10)':'rgba(255,255,255,.03)')};` +
+      `border:1px solid var(--line);font-size:.85em" dir="ltr">` +
+      `<span><b>${outPin}</b> <span style="opacity:.65">(${code})</span></span>` +
+      `<span style="font-family:monospace;font-weight:700;color:${hi?'#4ade80':(isDc?'#fde047':'var(--mute)')}">` +
+      `${isLow?`<span class="ov">Y${i}</span>`:`Y${i}`}=${pinLevel} · ${tag}</span></div>`
+    );
+  }
+
+  const onesList = [...ones];
+  const exprStr = onesList.length
+    ? (isLow
+        ? (mode === 'decoder'
+            ? `F = ( ` + onesList.map(i=>`Y${i}'`).join(' · ') + ` )`
+            : `F = (D · ( ` + onesList.map(i=>`Y${i}'`).join(' + ') + ` ))'`)
+        : (mode === 'decoder'
+            ? `F = ` + onesList.map(i=>`Y${i}`).join(' + ')
+            : `F = D · ( ` + onesList.map(i=>`Y${i}`).join(' + ') + ` )`))
+    : (isLow ? 'F = 1 (אין מינטרמים פעילים)' : 'F = 0 (אין מינטרמים פעילים)');
+
+  const titleTxt = mode === 'decoder' ? `DEC ${bits}→${outCount}` : `DEMUX 1→${outCount}`;
+  const subTxt = `${isLow ? 'Active-Low (0)' : 'Active-High (1)'} | S: ${selVars.join(',')}`;
+  const hSvg = 148;
+  const svg =
+    `<svg viewBox="0 0 320 ${hSvg}" style="width:100%;max-height:175px;direction:ltr;display:block;margin:6px 0;background:rgba(0,0,0,.18);border-radius:10px;border:1px solid var(--line)">` +
+    `<rect x="108" y="20" width="104" height="108" rx="10" fill="rgba(250,204,21,.12)" stroke="#facc15" stroke-width="2"/>` +
+    `<text x="160" y="64" text-anchor="middle" fill="#facc15" font-size="13" font-weight="700">${titleTxt}</text>` +
+    `<text x="160" y="84" text-anchor="middle" fill="#fef9c3" font-size="9.5">${subTxt}</text>` +
+    `<text x="160" y="106" text-anchor="middle" fill="${isLow?'#38bdf8':'#4ade80'}" font-size="9.5">Enable=${activeLevel} (Idle=${idleLevel})</text>` +
+    (mode === 'demux'
+      ? `<line x1="24" y1="74" x2="108" y2="74" stroke="#facc15" stroke-width="2.5"/><text x="18" y="66" fill="#fef9c3" font-size="10">D</text>`
+      : `<line x1="24" y1="74" x2="108" y2="74" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="4 3"/><text x="18" y="66" fill="#fef9c3" font-size="10">Sel</text>`) +
+    `<line x1="212" y1="74" x2="294" y2="74" stroke="#4ade80" stroke-width="2.5"/><text x="297" y="78" fill="#4ade80" font-size="11" font-weight="700">Y</text>` +
+    `</svg>`;
+
+  box.innerHTML =
+    `${svg}` +
+    `<div style="font-size:.82em;margin-bottom:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">` +
+      `<span><b>שער חיבור:</b> ${gateName}</span>` +
+      `<span dir="ltr" style="font-family:monospace;color:var(--cu);font-weight:700">${exprStr}</span>` +
+    `</div>` +
+    `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px">${rows.join('')}</div>`;
 }
 
 // Init v36 tools on load
